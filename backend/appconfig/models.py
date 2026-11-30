@@ -13,6 +13,10 @@ class MobileAppConfig(models.Model):
     min_supported_ios = models.CharField(max_length=20, default='0.1.0', validators=[semver])
     latest_android = models.CharField(max_length=20, default='0.1.0', validators=[semver])
     latest_ios = models.CharField(max_length=20, default='0.1.0', validators=[semver])
+    update_url_android = models.URLField(
+        blank=True, default='', help_text='Where "Update" sends Android users: the Play Store page, or the EAS APK link while testing'
+    )
+    update_url_ios = models.URLField(blank=True, default='', help_text='App Store / TestFlight link')
     maintenance_message = models.TextField(blank=True, default='')
     maintenance_message_np = models.TextField(blank=True, default='')
     updated_at = models.DateTimeField(auto_now=True)

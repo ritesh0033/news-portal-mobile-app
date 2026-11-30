@@ -8,6 +8,8 @@ export interface PlatformVersions {
 export interface AppConfig {
   min_supported_version: PlatformVersions;
   latest_version: PlatformVersions;
+  /** Empty string when not set. */
+  update_url: PlatformVersions;
   maintenance_message: string;
   maintenance_message_np: string;
 }
