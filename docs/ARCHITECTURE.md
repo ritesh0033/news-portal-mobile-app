@@ -59,6 +59,14 @@ own in between:
                      PostgreSQL · Redis · Celery ──► Push provider (Expo / FCM / APNs)
 ```
 
+**Companion API (`backend/`, decision 10).** Mobile-only features that would otherwise need
+changes to the live Django backend — app config / force-update, push device registration, the
+one-call location tree — live in a small separate Django service in `mobile-app/backend/`.
+It sits *beside* the live API, never in front of it: the phone still calls Django directly for
+everything else. It has its own database, only ever sends GET requests to the live API, and
+identifies users by asking the live `/me/` (it never holds Django's signing key). In the app,
+`apiFetch(path, { service: 'mobile' })` targets it. See `backend/README.md`.
+
 Consequences of "no BFF":
 
 1. **The phone calls Django directly.** CORS does not apply to native HTTP clients, so the
@@ -433,7 +441,8 @@ web app — [BACKEND_CHANGES.md](BACKEND_CHANGES.md) §6.
 
 | Environment | API base URL | EAS channel | Notes |
 |---|---|---|---|
-| development | `http://<LAN-IP>:8000/api/v1` | `development` | Dev client, cleartext allowed |
+| development | `http://<LAN-IP>:8000/api/v1` + companion `http://<LAN-IP>:8100/api/v1` | `development` | Expo Go, cleartext allowed |
+| APK testing (`eas.json` `preview`) | live `https://nepaliawaz.com/api/v1` + companion `https://mobile-api.nepaliawaz.com/api/v1` | — | Installable `.apk`; release builds refuse `http://`, so both must be HTTPS |
 | staging | `https://staging-api.nepaliawaz.com/api/v1` | `preview` | Internal distribution (APK / TestFlight) |
 | production | `https://api.nepaliawaz.com/api/v1` | `production` | Play Store / App Store |
 
@@ -455,4 +464,5 @@ ship as EAS Updates to the matching runtime version.
 | 6 | Expo push service | Direct FCM/APNs | One token format, one API call; swappable later without app changes beyond the token type |
 | 7 | Expo Go-compatible stack for phase 1 (kv-store, not MMKV) | Dev build from day one | Lets anyone try the app on a phone without native tooling; the swap to a dev build is a config change when track-player arrives |
 | 8 | Plain SQL migrations, articles stored as API JSON | Drizzle ORM with a column per field | Cache rows stay in step with the serializers automatically; only filter/sort columns are real columns |
+| 10 | Companion API beside Django for mobile-only features | Add them to the live Django backend now; proxy all app traffic through a BFF | The live backend and web stay untouched while the app is tested; a full proxy would add a hop and a failure point for no gain. The apps mirror BACKEND_CHANGES.md, so they can move into the main backend later |
 | 9 | No `Intl` in formatting | `Intl.DateTimeFormat` / `RelativeTimeFormat` | Hermes's time-zone and `ne` locale support varies by platform; Nepal time (+05:45) and Nepali words are computed by hand and unit-tested |

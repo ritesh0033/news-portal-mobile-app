@@ -137,6 +137,21 @@ schema at `/api/docs/` (Swagger). The web's equivalent list is `../frontend/API.
 
 ---
 
+## 2b. Companion API (`mobile-app/backend/`)
+
+Called with `apiFetch(path, { service: 'mobile' })`; base URL `env.mobileApiBaseUrl`. Same
+envelope; accepts the same bearer token (verified against the live `/me/`).
+
+| Function | Method & path | Flags | Notes |
+|---|---|---|---|
+| `appconfig.getAppConfig` | GET `/app-config/` | | Force-update / maintenance; cacheable 5 min |
+| `devices.registerDevice` | POST `/devices/` | a | Upsert by push token; signed in attaches the user, signed out detaches |
+| `devices.unregisterDevice` | POST `/devices/unregister/` | a | `{token}` → 204 |
+| `locations.getLocationTree` | GET `/locations/tree/` | | All four levels in one response + `version`; `ETag` |
+| — | GET `/health/` | | Liveness |
+
+---
+
 ## 3. Third-party services called from the device
 
 | Service | Use | Notes |

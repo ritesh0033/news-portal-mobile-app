@@ -32,3 +32,15 @@ export interface Ward {
   municipality: number;
   ward_number: number;
 }
+
+// Mirrors mobile-app/backend/locations/views.py (LocationTreeView) — the companion API.
+// Rows use the same fields as the live serializers above.
+export interface LocationTree {
+  provinces: Province[];
+  districts: District[];
+  municipalities: Municipality[];
+  wards: Ward[];
+  /** Changes whenever the data changes; store it to skip re-importing an unchanged tree. */
+  version: string;
+  fetched_at: string;
+}

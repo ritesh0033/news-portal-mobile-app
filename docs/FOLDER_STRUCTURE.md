@@ -13,10 +13,12 @@ mobile-app/
 │   ├── app/                 # Routes = screens (Expo Router). Thin.
 │   └── …                    # Everything that isn't a route (see §3)
 ├── assets/                  # Fonts, images, icons, splash, sounds
+├── backend/                 # Companion API (Django) for mobile-only features — see backend/README.md
 ├── docs/                    # This documentation
 ├── e2e/                     # Maestro flows (end-to-end)
 ├── app.json                 # Expo config (name, scheme, bundle ids, plugins, permissions)
-├── eas.json                 # EAS Build / Submit / Update profiles (added with the first store build)
+├── eas.json                 # EAS Build profiles (`preview` = installable APK)
+├── metro.config.js          # Keeps Metro out of backend/
 ├── tsconfig.json            # strict; path alias "@/*" → "src/*"
 ├── eslint.config.js         # eslint-config-expo
 ├── package.json             # scripts + Jest config (preset jest-expo)

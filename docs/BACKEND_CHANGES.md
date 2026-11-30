@@ -17,6 +17,13 @@ follows the backend's own rules (modular monolith, one API for both clients, RBA
 | 9 | Throttling for mobile traffic | Abuse protection | Medium | Store launch |
 | 10 | Bookmarks (optional) | Saved articles synced across devices | Later | — |
 
+> **Hosted in the companion API for now.** So the live backend isn't changed while the app is
+> being tested, §1 (device registration — sending comes with Phase 3), §4 (app config) and §7
+> (location tree) are implemented in `mobile-app/backend/` instead. Differences: device
+> tokens go in the request body (`POST /devices/` upsert, `POST /devices/unregister/`) rather
+> than the URL, and `user_id` / `ward_id` are plain ids, not foreign keys. The rest still need
+> the live backend.
+
 ---
 
 ## 1. `devices` app — push targets

@@ -11,7 +11,8 @@ goes. Expo changes its APIs every SDK — check the versioned docs
 1. **Layers point down only:** `src/app/` (routes) → `src/components/` + `src/features/*/hooks` →
    `src/features/*/api` and `repo` → `src/api/`, `src/db/`. Components never import `src/api` or
    `src/db`. Route files contain no `fetch`, SQL, or formatting logic.
-2. **Every HTTP call goes through `apiFetch()`** in `src/api/client.ts`. Exceptions: the
+2. **Every HTTP call goes through `apiFetch()`** in `src/api/client.ts` — `service: 'mobile'` for
+   the companion API in `backend/` (mobile-only features; never writes to the live API). Exceptions: the
    third-party services in `docs/API_INTEGRATION.md` §3, and `/auth/refresh/` (only in
    `src/api/auth-refresh.ts`).
 3. **Types mirror serializers.** `src/features/<domain>/types.ts` keeps Django's snake_case
@@ -38,6 +39,8 @@ goes. Expo changes its APIs every SDK — check the versioned docs
 13. **Before declaring work done:** `npm run typecheck`, `npm run lint`, `npm test`.
 
 ## Commands
+
+Companion API (`backend/`): `.venv/Scripts/python manage.py test`; see `backend/README.md`.
 
 ```bash
 npx expo start          # Metro; scan with Expo Go

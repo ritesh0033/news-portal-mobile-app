@@ -7,6 +7,13 @@ import { fetchWithTimeout, readEnvelope } from './http';
 
 type QueryValue = string | number | boolean | null | undefined;
 
+/** `core` = the live Django API shared with the website. `mobile` = the companion API in
+ * `backend/` (app config, push devices, location tree). Both use the same envelope and
+ * accept the same bearer token — the companion verifies it against the live `/me/`. */
+export type ApiService = 'core' | 'mobile';
+
+const BASE_URL: Record<ApiService, string> = { core: env.apiBaseUrl, mobile: env.mobileApiBaseUrl };
+
 export interface ApiOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   /** JSON-serialisable value, or FormData for multipart (image uploads). */
@@ -19,25 +26,27 @@ export interface ApiOptions {
   /** Defaults to the reader's active edition. */
   edition?: Edition;
   signal?: AbortSignal;
+  /** Which server to call. Defaults to `core`. */
+  service?: ApiService;
 }
 
-function buildUrl(path: string, query: Record<string, QueryValue>): string {
+function buildUrl(service: ApiService, path: string, query: Record<string, QueryValue>): string {
   const params = Object.entries(query)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
     .join('&');
-  return `${env.apiBaseUrl}${path}${params ? `?${params}` : ''}`;
+  return `${BASE_URL[service]}${path}${params ? `?${params}` : ''}`;
 }
 
 /**
- * The only function in the app that talks to Django (CLAUDE.md rule 2). Adds the
+ * The only function in the app that talks to our servers (CLAUDE.md rule 2). Adds the
  * edition, the bearer token (refreshing it single-flight), encodes the body,
  * unwraps the envelope and throws ApiError / NetworkError / AuthRequiredError.
  */
 export async function apiFetch<T>(path: string, options: ApiOptions = {}, retried = false): Promise<T> {
-  const { method = 'GET', body, query = {}, auth = 'none', editioned = false, signal } = options;
+  const { method = 'GET', body, query = {}, auth = 'none', editioned = false, signal, service = 'core' } = options;
   const edition = options.edition ?? currentEdition();
-  const url = buildUrl(path, editioned ? { ...query, edition } : query);
+  const url = buildUrl(service, path, editioned ? { ...query, edition } : query);
 
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (auth !== 'none') {
