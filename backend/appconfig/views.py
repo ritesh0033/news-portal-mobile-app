@@ -19,6 +19,7 @@ class AppConfigView(APIView):
             {
                 'min_supported_version': {'android': c.min_supported_android, 'ios': c.min_supported_ios},
                 'latest_version': {'android': c.latest_android, 'ios': c.latest_ios},
+                'update_url': {'android': c.update_url_android, 'ios': c.update_url_ios},
                 'maintenance_message': c.maintenance_message,
                 'maintenance_message_np': c.maintenance_message_np,
             }

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { AppNoticeBanner } from '@/components/app/AppNoticeBanner';
 import { BannerCarousel } from '@/components/news/BannerCarousel';
 import { BreakingBar } from '@/components/news/BreakingBar';
 import { FeedList } from '@/components/news/FeedList';
@@ -78,6 +79,7 @@ export default function HomeScreen() {
 
   const header = (
     <View>
+      <AppNoticeBanner />
       <View style={styles.headerRow}>
         <LocationChip />
       </View>

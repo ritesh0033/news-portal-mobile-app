@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import type { SavedWard } from '@/stores/preferences.store';
-import * as api from './api';
+import * as sources from './sources';
 
-/** Geography is near-static: cache for a day, keep for a week. */
+/** Geography is near-static: cache for a day, keep for a week. Reads come from the offline
+ * tree in SQLite once it has synced, the live API before that (see sources.ts). */
 const LONG = { staleTime: 24 * 60 * 60_000, gcTime: 7 * 24 * 60 * 60_000 } as const;
 
 export const locationKeys = {
@@ -13,13 +14,13 @@ export const locationKeys = {
 };
 
 export function useProvinces() {
-  return useQuery({ queryKey: locationKeys.provinces(), queryFn: ({ signal }) => api.listProvinces(signal), ...LONG });
+  return useQuery({ queryKey: locationKeys.provinces(), queryFn: ({ signal }) => sources.loadProvinces(signal), ...LONG });
 }
 
 export function useDistricts(province: number | null) {
   return useQuery({
     queryKey: locationKeys.districts(province ?? 0),
-    queryFn: ({ signal }) => api.listDistricts(province ?? undefined, signal),
+    queryFn: ({ signal }) => sources.loadDistricts(province ?? undefined, signal),
     enabled: province != null,
     ...LONG,
   });
@@ -28,7 +29,7 @@ export function useDistricts(province: number | null) {
 export function useMunicipalities(district: number | null) {
   return useQuery({
     queryKey: locationKeys.municipalities(district ?? 0),
-    queryFn: ({ signal }) => api.listMunicipalities(district as number, signal),
+    queryFn: ({ signal }) => sources.loadMunicipalities(district as number, signal),
     enabled: district != null,
     ...LONG,
   });
@@ -37,7 +38,7 @@ export function useMunicipalities(district: number | null) {
 export function useWards(municipality: number | null) {
   return useQuery({
     queryKey: locationKeys.wards(municipality ?? 0),
-    queryFn: ({ signal }) => api.listWards(municipality as number, signal),
+    queryFn: ({ signal }) => sources.loadWards(municipality as number, signal),
     enabled: municipality != null,
     ...LONG,
   });
@@ -45,10 +46,7 @@ export function useWards(municipality: number | null) {
 
 /** Walks a ward id up its chain — used after login when the server has a saved ward. */
 export async function resolveWard(wardId: number): Promise<SavedWard> {
-  const ward = await api.getWard(wardId);
-  const municipality = await api.getMunicipality(ward.municipality);
-  const district = await api.getDistrict(municipality.district);
-  const province = await api.getProvince(district.province);
+  const { ward, municipality, district, province } = await sources.loadWardChain(wardId);
   const named = (x: { id: number; name: string; name_np: string }) => ({ id: x.id, name: x.name, name_np: x.name_np });
   return {
     id: ward.id,

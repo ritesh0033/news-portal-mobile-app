@@ -30,7 +30,7 @@ the app already talks to the live API correctly.
 | Method & path | Auth | Purpose |
 |---|---|---|
 | GET `health/` | — | Liveness |
-| GET `app-config/` | — | Min/latest app version per platform + maintenance message (edit in `/admin/`) |
+| GET `app-config/` | — | Min/latest app version, update link per platform, maintenance message (edit in `/admin/`) |
 | POST `devices/` | optional | Register / update a push token (upsert). Signed in → linked to the user |
 | POST `devices/unregister/` | optional | `{token}` → stop pushes |
 | GET `locations/tree/` | — | Whole province → ward tree in one response, with `ETag` |
@@ -88,6 +88,17 @@ npx eas-cli build -p android --profile preview    # → download link / QR for t
 
 The `preview` profile in `../eas.json` points the app at the live API and the companion API.
 Check both URLs there before building.
+
+## Forcing testers onto a new APK
+
+After building a new APK, in `/admin/` → *Mobile app config*:
+
+- set **Update url android** to the new build's EAS download link;
+- raise **Latest android** to the new version → testers on older builds see "A new version is
+  available" on Home;
+- raise **Min supported android** too → older builds are blocked by an "Update required" screen.
+
+Bump `version` in `../app.json` for every APK you hand out, or the app can't tell builds apart.
 
 ## Moving into the main backend later
 

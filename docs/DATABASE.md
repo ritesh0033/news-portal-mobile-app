@@ -228,7 +228,9 @@ KB. Stored in full so the ward picker and GPS matching work offline.
 | `loc_municipalities` | `id`, `district_id` → districts, `name`, `name_np`, `type`, `total_wards` | PK `id`; idx `district_id`; idx `name COLLATE NOCASE` |
 | `loc_wards` | `id`, `municipality_id` → municipalities, `ward_number` | PK `id`; unique (`municipality_id`, `ward_number`) |
 
-The last sync time is `meta.locations_synced_at_ms`.
+✅ Migration 2. Filled by `features/locations/sync.ts` from the companion API's
+`/locations/tree/`. The last sync time is `meta.locations_synced_at_ms`; the stored tree's
+version is `meta.locations_version` (its presence means the tree is complete).
 
 ### 2.2 Content cache
 

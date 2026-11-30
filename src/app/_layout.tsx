@@ -6,8 +6,10 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/api/query-client';
+import { AppGate } from '@/components/app/AppGate';
 import { pruneIfDue } from '@/db/maintenance';
 import { runMigrations } from '@/db/migrations';
+import { syncLocationTreeIfDue } from '@/features/locations/sync';
 import { useSessionStore } from '@/stores/session.store';
 import { AppThemeProvider, useTheme } from '@/theme';
 
@@ -24,6 +26,8 @@ function useBootstrap(): boolean {
       try {
         await Promise.all([runMigrations(), useSessionStore.getState().hydrate()]);
         pruneIfDue().catch(() => undefined);
+        // Background: copies the location tree into SQLite for the offline ward picker.
+        syncLocationTreeIfDue().catch(() => undefined);
       } catch (error) {
         // The app still works online without its local cache; surface in dev only.
         if (__DEV__) console.warn('Bootstrap failed', error);
@@ -72,6 +76,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AppThemeProvider>
             <NavigationTheme>
+              <AppGate>
               <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="(onboarding)" options={{ headerShown: false, gestureEnabled: false }} />
@@ -84,6 +89,7 @@ export default function RootLayout() {
                 <Stack.Screen name="me/location" options={{ title: '' }} />
                 <Stack.Screen name="settings" options={{ title: '' }} />
               </Stack>
+              </AppGate>
             </NavigationTheme>
           </AppThemeProvider>
         </QueryClientProvider>

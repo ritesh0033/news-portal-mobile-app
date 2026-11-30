@@ -36,7 +36,9 @@ response shapes checked against the local Django API.
 9. ⬜ Notes with offline outbox.
 10. 🟡 ✅ Settings (edition, theme, text size) · ⬜ about, contact, feedback, team.
 11. ⬜ Deep links (custom scheme + web URL rewrite in `+native-intent.tsx`).
-12. ⬜ Full location tree in SQLite for offline picking (today the picker caches each level for 24 h).
+12. ✅ Full location tree in SQLite for offline picking — synced from the companion API after
+    launch, refreshed after 30 days; the picker falls back to the live API until it lands.
+13. ✅ Force-update gate + maintenance / update-available banner (companion `/app-config/`).
 
 **Exit:** every screen in [SCREENS.md](SCREENS.md) §2 works against staging; reading saved
 articles works in airplane mode; E2E flows pass.

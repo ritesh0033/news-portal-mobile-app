@@ -50,6 +50,44 @@ const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   );
   `,
+  // 2 — location tree for the offline ward picker (docs/DATABASE.md §2.1). A cache: the
+  // whole tree is replaced on each sync, so the tables carry no foreign-key constraints.
+  `
+  CREATE TABLE loc_provinces (
+    id      INTEGER PRIMARY KEY NOT NULL,
+    name    TEXT NOT NULL,
+    name_np TEXT NOT NULL,
+    code    TEXT
+  );
+
+  CREATE TABLE loc_districts (
+    id          INTEGER PRIMARY KEY NOT NULL,
+    province_id INTEGER NOT NULL,
+    name        TEXT NOT NULL,
+    name_np     TEXT NOT NULL,
+    code        TEXT
+  );
+  CREATE INDEX loc_districts_province ON loc_districts (province_id);
+
+  CREATE TABLE loc_municipalities (
+    id          INTEGER PRIMARY KEY NOT NULL,
+    district_id INTEGER NOT NULL,
+    name        TEXT NOT NULL,
+    name_np     TEXT NOT NULL,
+    code        TEXT,
+    type        TEXT NOT NULL,
+    total_wards INTEGER NOT NULL
+  );
+  CREATE INDEX loc_municipalities_district ON loc_municipalities (district_id);
+  CREATE INDEX loc_municipalities_name ON loc_municipalities (name COLLATE NOCASE);
+
+  CREATE TABLE loc_wards (
+    id              INTEGER PRIMARY KEY NOT NULL,
+    municipality_id INTEGER NOT NULL,
+    ward_number     INTEGER NOT NULL
+  );
+  CREATE INDEX loc_wards_municipality ON loc_wards (municipality_id, ward_number);
+  `,
 ];
 
 /** Brings the database to the latest version. Safe to call on every launch. */

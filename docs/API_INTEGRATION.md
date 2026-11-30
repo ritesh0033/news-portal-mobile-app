@@ -144,10 +144,10 @@ envelope; accepts the same bearer token (verified against the live `/me/`).
 
 | Function | Method & path | Flags | Notes |
 |---|---|---|---|
-| `appconfig.getAppConfig` | GET `/app-config/` | | Force-update / maintenance; cacheable 5 min |
+| `appconfig.getAppConfig` | GET `/app-config/` | | Min/latest version, `update_url`, maintenance message; cacheable 5 min. Drives `AppGate` + `AppNoticeBanner` |
 | `devices.registerDevice` | POST `/devices/` | a | Upsert by push token; signed in attaches the user, signed out detaches |
 | `devices.unregisterDevice` | POST `/devices/unregister/` | a | `{token}` → 204 |
-| `locations.getLocationTree` | GET `/locations/tree/` | | All four levels in one response + `version`; `ETag` |
+| `locations.getLocationTree` | GET `/locations/tree/` | | All four levels in one response + `version`; `ETag`. Stored in SQLite by `syncLocationTreeIfDue()` |
 | — | GET `/health/` | | Liveness |
 
 ---
