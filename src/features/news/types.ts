@@ -113,6 +113,9 @@ export interface NewsDetail {
   created_at: string;
   updated_at: string;
   details_status: DetailsStatus;
+  /** A breaking headline's details awaiting review — only sent to reporters and the superadmin. */
+  details_body?: string;
+  details_body_np?: string;
   images: NewsImage[];
 }
 

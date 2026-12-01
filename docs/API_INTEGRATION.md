@@ -127,6 +127,42 @@ schema at `/api/docs/` (Swagger). The web's equivalent list is `../frontend/API.
 | `submitEnquiry` | POST `/contact/` | `{name, email, phone?, subject, message, edition}` |
 | `getCompanyDetails` | GET `/company-details/` | Branding + contact page; cached 1 h in the kv-store |
 
+### `features/newsroom` (reporters and superadmin)
+
+The token is the session's edition; the article's own edition goes in `?edition=` (a
+superadmin's lists mix both). Bodies are built by `payload.ts` (Nepali edition: the text goes
+in both `title` and `title_np`, as on the web).
+
+| Function | Method & path | Notes |
+|---|---|---|
+| `getMyArticles` | GET `/news/mine/?status=&page=` | A. IsReporter |
+| `getReviewQueue` | GET `/news/review-queue/` | A. IsDistrictReporter (district / national, superadmin) |
+| `getArticleForNewsroom` | GET `/news/{slug}/?edition=` | A. Any status; includes pending `details_body` |
+| `createArticle` | POST `/news/` | A. JSON, or multipart when a cover is attached |
+| `updateArticle` | PATCH `/news/{slug}/?edition=` | A. Owner or superadmin; no `status` for a live breaking headline's details |
+| `deleteArticle` | DELETE `/news/{slug}/?edition=` | A. 204 |
+| `reviewArticle` | POST `/news/{slug}/review/?edition=` | A. `{decision, note}` |
+
+### `features/admin` (superadmin only — IsSuperadmin)
+
+| Function | Method & path | Notes |
+|---|---|---|
+| `getAllArticles` | GET `/news/all/?status=&edition=` | Both editions |
+| `getModerationComments` | GET `/comments/?status=` | Every status |
+| `moderateComment` | PATCH `/comments/{id}/` | `{status}` |
+| `getUsers` / `getUser` | GET `/accounts/users/?role__name=&edition=&is_active=` · `/{id}/` | |
+| `updateUser` | PATCH `/accounts/users/{id}/` | `{role?, is_active?, reporter_level?, bio?}`; not for your own role/active state |
+| `getEnquiries` | GET `/enquiries/?is_read=` | |
+| `setEnquiryRead` / `deleteEnquiry` | PATCH / DELETE `/enquiries/{id}/` | |
+
+Web-only for now: ads, categories, company details, photo of the day, creating reporter
+accounts (`POST /accounts/users/`, multipart with photo), deleting users.
+
+### `features/team` · `features/calendar` (rashifal) · `features/notifications` · `features/feedback`
+
+Implemented as listed above (`/team/`, `/rashifal/`, `/notifications/`, `/feedback/`,
+`/contact/`, `/company-details/`).
+
 ### `features/devices` *(after the backend adds it — BACKEND_CHANGES §1)*
 
 | Function | Method & path | Notes |

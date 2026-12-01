@@ -48,6 +48,14 @@
         {
           "locationWhenInUsePermission": "Your location is used on this device to suggest your ward, so local news shows first. It is never sent to our servers."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Reporters choose a photo to attach to a news story they file.",
+          "cameraPermission": "Reporters take a photo to attach to a news story they file.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

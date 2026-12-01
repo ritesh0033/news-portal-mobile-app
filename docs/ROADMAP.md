@@ -32,9 +32,10 @@ response shapes checked against the local Django API.
    account. ⬜ Google Sign-In (needs a dev build), edit profile / avatar.
 6. ✅ Comments: read + post (pending-moderation notice).
 7. ⬜ Media tab (expo-audio for radio/podcasts in Expo Go; track-player later for lock-screen controls), expo-video.
-8. ⬜ Calendar month grid, day screen, rashifal.
+8. 🟡 ✅ Rashifal (daily / weekly / monthly) · ⬜ calendar month grid, day screen.
 9. ⬜ Notes with offline outbox.
-10. 🟡 ✅ Settings (edition, theme, text size) · ⬜ about, contact, feedback, team.
+10. ✅ Settings (edition, theme, text size), about (`/company-details/`), contact, feedback, our team,
+    notifications inbox (list + mark read; push comes in phase 3).
 11. ⬜ Deep links (custom scheme + web URL rewrite in `+native-intent.tsx`).
 12. ✅ Full location tree in SQLite for offline picking — synced from the companion API after
     launch, refreshed after 30 days; the picker falls back to the live API until it lands.
@@ -43,10 +44,22 @@ response shapes checked against the local Django API.
 **Exit:** every screen in [SCREENS.md](SCREENS.md) §2 works against staging; reading saved
 articles works in airplane mode; E2E flows pass.
 
-## Phase 2 — Newsroom (reporters) ⬜
+## Phase 2 — Newsroom (reporters) and superadmin 🟡
 
-Compose with camera/gallery, local drafts, submit for review, breaking headline, my articles
-with review notes, review queue for district/national reporters.
+1. ✅ Role capabilities from `/me/` (`features/accounts/roles.ts`); Newsroom tab only for
+   reporters and the superadmin.
+2. ✅ My articles by status with reviewer notes; compose / edit (cover from camera or gallery,
+   category, reach, ward, banner); save draft / submit for review; delete.
+3. ✅ Breaking headline, then its details (held for review for reporters).
+4. ✅ Review queue + approve / reject with a note (district / national reporters, superadmin).
+5. ✅ Superadmin Admin hub: all articles (publish / archive), comment moderation, users (role,
+   level, activate / deactivate), enquiries inbox.
+6. ⬜ Up to 20 inline photos with captions, tags, offline local drafts (`newsroom_*` tables),
+   resizing to ≤ 2048 px before upload (`expo-image-manipulator`).
+
+Verified against the Django API on a throwaway test database: 37 role-flow checks
+(reporter submit → district approve, breaking details, multipart cover, reader 403s,
+superadmin publish / archive / moderate / users / enquiries).
 
 **Exit:** a ward reporter files a story with photos from a phone and a district reporter
 approves it from another phone; it appears on the web.

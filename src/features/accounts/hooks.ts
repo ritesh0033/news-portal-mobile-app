@@ -3,6 +3,7 @@ import type { Edition } from '@/lib/edition';
 import { useEdition } from '@/stores/preferences.store';
 import { useIsSignedIn, useSessionStore } from '@/stores/session.store';
 import * as api from './api';
+import { capabilitiesOf, type Capabilities } from './roles';
 import type { LoginPayload, MeUpdatePayload, RegisterPayload } from './types';
 
 export const accountKeys = {
@@ -19,6 +20,12 @@ export function useMe() {
     enabled: signedIn,
     staleTime: 0,
   });
+}
+
+/** Role-based capabilities of the signed-in account (guest while signed out or loading). */
+export function useCapabilities(): Capabilities {
+  const me = useMe();
+  return capabilitiesOf(me.data);
 }
 
 export function useLogin() {
@@ -64,6 +71,8 @@ export function useLogout() {
     },
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: accountKeys.me(edition) });
+      // Account-private data must not outlive the session.
+      for (const scope of ['newsroom', 'admin', 'notifications']) queryClient.removeQueries({ queryKey: [edition, scope] });
       queryClient.invalidateQueries({ queryKey: [edition, 'news'] });
     },
   });

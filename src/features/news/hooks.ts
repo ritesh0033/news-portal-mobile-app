@@ -108,11 +108,13 @@ export function useCachedSummary(slug: string) {
   });
 }
 
-export function useCategories() {
-  const edition = useEdition();
+/** `forEdition` lets the superadmin edit the other edition's article with its own categories. */
+export function useCategories(forEdition?: Edition) {
+  const active = useEdition();
+  const edition = forEdition ?? active;
   return useQuery<CategoryTree[]>({
     queryKey: newsKeys.categories(edition),
-    queryFn: ({ signal }) => api.getCategories(signal),
+    queryFn: ({ signal }) => api.getCategories(signal, edition),
     staleTime: 60 * 60_000,
     gcTime: 7 * 24 * 60 * 60_000,
   });
