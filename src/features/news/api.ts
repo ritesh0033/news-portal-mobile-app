@@ -1,4 +1,5 @@
 import { apiFetch } from '@/api/client';
+import type { Edition } from '@/lib/edition';
 import type { Paginated } from '@/types/api';
 import type { CategoryTree, Comment, FeedFilters, NewsDetail, NewsListItem } from './types';
 
@@ -45,9 +46,9 @@ export function getArticle(slug: string, signal?: AbortSignal): Promise<NewsDeta
   return apiFetch(`/news/${encodeURIComponent(slug)}/`, { auth: 'optional', editioned: true, signal });
 }
 
-/** Category tree for the edition (top level + children). Not paginated. */
-export function getCategories(signal?: AbortSignal): Promise<CategoryTree[]> {
-  return apiFetch('/categories/', { editioned: true, signal });
+/** Category tree for the edition (top level + children). Not paginated. Defaults to the active edition. */
+export function getCategories(signal?: AbortSignal, edition?: Edition): Promise<CategoryTree[]> {
+  return apiFetch('/categories/', { editioned: true, edition, signal });
 }
 
 /** Approved comments only. */

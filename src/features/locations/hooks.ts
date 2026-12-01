@@ -44,6 +44,16 @@ export function useWards(municipality: number | null) {
   });
 }
 
+/** A ward id with its names (e.g. an article's ward in the newsroom editor). */
+export function useResolvedWard(wardId: number | null) {
+  return useQuery({
+    queryKey: ['locations', 'ward-chain', wardId ?? 0],
+    queryFn: () => resolveWard(wardId as number),
+    enabled: wardId != null,
+    ...LONG,
+  });
+}
+
 /** Walks a ward id up its chain — used after login when the server has a saved ward. */
 export async function resolveWard(wardId: number): Promise<SavedWard> {
   const { ward, municipality, district, province } = await sources.loadWardChain(wardId);

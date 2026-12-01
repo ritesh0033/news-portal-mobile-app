@@ -246,11 +246,15 @@ user out** (the second one presents a blacklisted token). `src/api/auth-refresh.
 | Role | Mobile scope |
 |---|---|
 | Reader | Everything in [SCREENS.md](SCREENS.md) phase 1 |
-| Reporter (ward / district / national / international) | Phase 2 "Newsroom" tab: own articles, draft/submit with photos, breaking headline; district/national reporters also get the review queue |
-| Superadmin | Can sign in and read; management (users, ads, categories, company details, comment moderation) stays on the web dashboard |
+| Reporter (ward / district / national / international) | "Newsroom" tab: own articles by status (with the reviewer's note), compose/edit with a cover photo, save draft / submit for review, breaking headline and its details, delete; district/national reporters also get the review queue (approve / reject with a note) |
+| Superadmin | Everything a reporter has, publishing directly (and archive / re-publish), plus an Admin hub: review queue across both editions, all articles, comment moderation, users (role, reporter level, activate/deactivate) and the enquiries inbox. Ads, categories, company details, photo of the day and creating reporter accounts stay on the web dashboard |
 
-The tab bar reads `me.role.name` and `me.reporter_profile.level` to decide what to show. The
-server re-checks every write.
+`features/accounts/roles.ts#capabilitiesOf` turns `/me/` (`role.name`,
+`reporter_profile.level`) into `canWrite` / `canReview` / `isSuperadmin`; the tab bar, More
+screen and `AdminOnly` read it. That is UX only — the server re-checks every request.
+A superadmin signs in through the normal edition login (Django falls back to their
+edition-less account); their lists mix both editions, so newsroom calls pass the
+article's own `?edition=` while the token stays the session's.
 
 ---
 
@@ -460,7 +464,7 @@ ship as EAS Updates to the matching runtime version.
 | 2 | Call Django directly | Route through the Next.js server | The brief says "Mobile: App → API → Django"; no extra hop, no web dependency |
 | 3 | TanStack Query + SQLite, not a sync engine | WatermelonDB, Realm | Server is the source of truth; we need a cache + small outbox, not bidirectional sync |
 | 4 | One active edition, per-edition sessions | Both editions mixed in one feed | Matches the backend's account model and the web's behavior |
-| 5 | Reader app first, newsroom in phase 2, admin stays on web | Full parity with web dashboards | Readers are the audience; admin screens are dense forms better on desktop |
+| 5 | Reader app first, then newsroom; the superadmin gets the quick decisions (review, moderation, user access, enquiries) on mobile, while dense setup forms (ads, categories, company details, new reporter accounts) stay on web | Full parity with web dashboards; no admin on mobile at all | Readers are the audience; approvals shouldn't wait for a desktop, but long configuration forms are better there |
 | 6 | Expo push service | Direct FCM/APNs | One token format, one API call; swappable later without app changes beyond the token type |
 | 7 | Expo Go-compatible stack for phase 1 (kv-store, not MMKV) | Dev build from day one | Lets anyone try the app on a phone without native tooling; the swap to a dev build is a config change when track-player arrives |
 | 8 | Plain SQL migrations, articles stored as API JSON | Drizzle ORM with a column per field | Cache rows stay in step with the serializers automatically; only filter/sort columns are real columns |

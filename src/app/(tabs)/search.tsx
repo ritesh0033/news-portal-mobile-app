@@ -32,7 +32,7 @@ export default function SearchScreen() {
         hero={false}
         empty={<EmptyState icon="search-outline" message={t('noResults')} />}
         refreshing={false}
-        onRefresh={() => feed.refetch()}
+        onRefresh={() => void feed.refetch()}
         onEndReached={() => {
           if (feed.hasNextPage && !feed.isFetchingNextPage && !feed.isFetchNextPageError) feed.fetchNextPage();
         }}
