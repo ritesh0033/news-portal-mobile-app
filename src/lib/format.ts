@@ -114,3 +114,19 @@ export function compactNumber(n: number, edition: Edition): string {
   }
   return n >= 1_000_000 ? `${oneDecimal(n / 1_000_000)}M` : `${oneDecimal(n / 1000)}K`;
 }
+
+/** WMO weather interpretation code (Open-Meteo `weather_code`) in the edition's language. */
+export function weatherLabel(code: number, edition: Edition): string {
+  if (code === 0) return edition === 'ne' ? 'सफा' : 'Clear';
+  if (code >= 1 && code <= 3) return edition === 'ne' ? 'बादल लागेको' : 'Cloudy';
+  if (code === 45 || code === 48) return edition === 'ne' ? 'कुहिरो' : 'Fog';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return edition === 'ne' ? 'वर्षा' : 'Rain';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return edition === 'ne' ? 'हिउँ' : 'Snow';
+  if (code >= 95) return edition === 'ne' ? 'चट्याङसहित वर्षा' : 'Thunderstorm';
+  return edition === 'ne' ? 'मौसम' : 'Weather';
+}
+
+/** Rounded temperature formatted in the edition's digits (e.g. "24°C" / "२४°C"). */
+export function temperatureLabel(temperatureC: number, edition: Edition): string {
+  return `${localDigits(Math.round(temperatureC), edition)}°C`;
+}
