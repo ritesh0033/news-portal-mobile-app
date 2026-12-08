@@ -1,4 +1,13 @@
-import { compactNumber, formatDateTime, nepalTodayIso, pick, relativeTime, toDevanagariDigits } from './format';
+import {
+  compactNumber,
+  formatDateTime,
+  nepalTodayIso,
+  pick,
+  relativeTime,
+  temperatureLabel,
+  toDevanagariDigits,
+  weatherLabel,
+} from './format';
 
 describe('pick', () => {
   it('prefers the Nepali field on the Nepali edition when present', () => {
@@ -52,5 +61,16 @@ describe('compactNumber', () => {
     expect(compactNumber(3_400_000, 'en')).toBe('3.4M');
     expect(compactNumber(1200, 'ne')).toBe('१.२ हजार');
     expect(compactNumber(250_000, 'ne')).toBe('२.५ लाख');
+  });
+});
+
+describe('weather formatting', () => {
+  it('formats weather codes and temperatures in both editions', () => {
+    expect(weatherLabel(0, 'en')).toBe('Clear');
+    expect(weatherLabel(0, 'ne')).toBe('सफा');
+    expect(weatherLabel(63, 'en')).toBe('Rain');
+    expect(weatherLabel(63, 'ne')).toBe('वर्षा');
+    expect(temperatureLabel(24.4, 'en')).toBe('24°C');
+    expect(temperatureLabel(24.4, 'ne')).toBe('२४°C');
   });
 });
