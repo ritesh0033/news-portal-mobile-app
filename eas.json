@@ -4,6 +4,19 @@
     "appVersionSource": "local"
   },
   "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://nepaliawaz.com/api/v1",
+        "EXPO_PUBLIC_MOBILE_API_BASE_URL": "https://mobile-api.nepaliawaz.com/api/v1",
+        "EXPO_PUBLIC_WEB_BASE_URL": "https://nepaliawaz.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "paste-your-client-id-here"
+      }
+    },
     "preview": {
       "distribution": "internal",
       "android": {
@@ -12,7 +25,8 @@
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://nepaliawaz.com/api/v1",
         "EXPO_PUBLIC_MOBILE_API_BASE_URL": "https://mobile-api.nepaliawaz.com/api/v1",
-        "EXPO_PUBLIC_WEB_BASE_URL": "https://nepaliawaz.com"
+        "EXPO_PUBLIC_WEB_BASE_URL": "https://nepaliawaz.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "paste-your-client-id-here"
       }
     },
     "production": {
@@ -22,8 +36,9 @@
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://nepaliawaz.com/api/v1",
         "EXPO_PUBLIC_MOBILE_API_BASE_URL": "https://mobile-api.nepaliawaz.com/api/v1",
-        "EXPO_PUBLIC_WEB_BASE_URL": "https://nepaliawaz.com"
+        "EXPO_PUBLIC_WEB_BASE_URL": "https://nepaliawaz.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "paste-your-client-id-here"
       }
     }
   }
-}
+} 
