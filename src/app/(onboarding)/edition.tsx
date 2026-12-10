@@ -25,11 +25,13 @@ export default function EditionScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const setEdition = usePreferencesStore((s) => s.setEdition);
+  const completeOnboarding = usePreferencesStore((s) => s.completeOnboarding);
   const [choice, setChoice] = useState<Edition>(() => usePreferencesStore.getState().edition ?? suggestedEdition());
 
   const next = () => {
     setEdition(choice);
-    router.push('/(onboarding)/location');
+    completeOnboarding();
+    router.replace('/');
   };
 
   return (
