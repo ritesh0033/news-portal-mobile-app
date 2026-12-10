@@ -1,5 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AdSlot } from '@/components/ads/AdSlot';
@@ -18,30 +17,6 @@ import { useT } from '@/i18n';
 import { pick, temperatureLabel, weatherLabel } from '@/lib/format';
 import { useEdition, usePreferencesStore } from '@/stores/preferences.store';
 import { radius, spacing, useTheme } from '@/theme';
-
-/** The reader's ward as a tappable chip — "Ward 5 · Kathmandu" — or a prompt to set one. */
-function LocationChip() {
-  const t = useT();
-  const edition = useEdition();
-  const router = useRouter();
-  const { colors } = useTheme();
-  const ward = usePreferencesStore((s) => s.ward);
-  const label = ward
-    ? `${t('wardN', { n: ward.wardNumber })} · ${pick(ward.municipality.name, ward.municipality.name_np, edition)}`
-    : t('setYourLocation');
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => router.push('/me/location')}
-      style={[styles.chip, { backgroundColor: colors.surface }]}>
-      <Ionicons name="location" size={16} color={colors.primary} />
-      <AppText variant="label" numberOfLines={1} style={styles.chipText}>
-        {label}
-      </AppText>
-      <Ionicons name="chevron-down" size={14} color={colors.textFaint} />
-    </Pressable>
-  );
-}
 
 /**
  * Web-parity live place + weather chip (`HeaderLocation` + `Clock` weather):
@@ -123,7 +98,6 @@ export default function HomeScreen() {
     <View>
       <AppNoticeBanner />
       <View style={styles.headerRow}>
-        <LocationChip />
         <ReaderPlaceChip />
       </View>
       <BreakingBar items={breaking.data ?? []} />

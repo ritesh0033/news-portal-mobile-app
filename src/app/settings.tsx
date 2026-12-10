@@ -54,7 +54,7 @@ export default function SettingsScreen() {
           <Button title={t('smaller')} variant="secondary" onPress={() => setTextScale(textScale - 0.1)} style={styles.flex} />
           <Button title={t('larger')} variant="secondary" onPress={() => setTextScale(textScale + 0.1)} style={styles.flex} />
         </View>
-        <AppText scaled>{t('setLocationHint')}</AppText>
+        <AppText scaled>{t('textSizePreview')}</AppText>
       </Section>
     </ScrollView>
   );

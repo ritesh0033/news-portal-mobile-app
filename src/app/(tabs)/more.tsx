@@ -8,7 +8,7 @@ import { LEVEL_LABEL, ROLE_LABEL } from '@/components/newsroom/labels';
 import { useCapabilities, useLogout, useMe } from '@/features/accounts/hooks';
 import { useT } from '@/i18n';
 import { localDigits, pick } from '@/lib/format';
-import { useEdition, usePreferencesStore } from '@/stores/preferences.store';
+import { useEdition } from '@/stores/preferences.store';
 import { useIsSignedIn } from '@/stores/session.store';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -53,14 +53,9 @@ export default function MoreScreen() {
   const t = useT();
   const edition = useEdition();
   const router = useRouter();
-  const ward = usePreferencesStore((s) => s.ward);
   const signedIn = useIsSignedIn(edition);
   const logout = useLogout();
   const caps = useCapabilities();
-
-  const wardLabel = ward
-    ? `${t('wardN', { n: ward.wardNumber })}, ${pick(ward.municipality.name, ward.municipality.name_np, edition)}, ${pick(ward.district.name, ward.district.name_np, edition)}`
-    : t('notSet');
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
@@ -74,7 +69,6 @@ export default function MoreScreen() {
         </View>
       ) : null}
       <View style={styles.group}>
-        <ListRow icon="location-outline" title={t('myLocation')} value={wardLabel} onPress={() => router.push('/me/location')} />
         {signedIn ? (
           <ListRow icon="notifications-outline" title={t('notifications')} onPress={() => router.push('/me/notifications')} />
         ) : null}
