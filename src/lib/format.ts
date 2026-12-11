@@ -7,6 +7,7 @@
  * locale, RelativeTimeFormat) varies by platform and engine version, so Nepal
  * time and Nepali words are computed by hand.
  */
+import NepaliDate, { NepalTimezoneDate } from 'nepali-datetime';
 import type { Edition } from './edition';
 
 const DEVANAGARI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
@@ -129,4 +130,61 @@ export function weatherLabel(code: number, edition: Edition): string {
 /** Rounded temperature formatted in the edition's digits (e.g. "24°C" / "२४°C"). */
 export function temperatureLabel(temperatureC: number, edition: Edition): string {
   return `${localDigits(Math.round(temperatureC), edition)}°C`;
+}
+
+const WEEKDAYS_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const NEPALI_WEEKDAYS = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
+
+/** Today's BS date in Nepal time (UTC+05:45), using nepali-datetime. */
+export function getTodayBs(): NepaliDate {
+  return new NepaliDate(new NepalTimezoneDate());
+}
+
+/** `YYYY-MM-DD` BS key for `/calendar/{bsDate}/`. */
+export function bsDateKey(date: NepaliDate): string {
+  return date.format('YYYY-MM-DD');
+}
+
+/** Long-form BS date, e.g. "भाद्र २४, २०८३" or "Bhadra 24, 2083". */
+export function formatBsDate(date: NepaliDate, edition: Edition = 'ne'): string {
+  return edition === 'ne' ? date.formatNepali('MMMM D, YYYY') : date.format('MMMM D, YYYY');
+}
+
+/** Nepali weekday name for a JS weekday index (0 = Sunday). */
+export function nepaliWeekday(weekday: number): string {
+  return NEPALI_WEEKDAYS[weekday] ?? '';
+}
+
+/** Compact AD date for the mobile masthead header, e.g. "Thu, Dec 11". */
+export function formatHeaderAdDate(now: Date = new Date()): string {
+  const shifted = new Date(now.getTime() + NEPAL_OFFSET_MS);
+  const weekday = WEEKDAYS_SHORT_EN[shifted.getUTCDay()];
+  const month = MONTHS_EN[shifted.getUTCMonth()];
+  const day = shifted.getUTCDate();
+  return `${weekday}, ${month} ${day}`;
+}
+
+/** Compact wall-clock time for the mobile masthead header (Nepal time, no Intl). */
+export function formatHeaderClock(now: Date = new Date(), edition: Edition = 'en'): { time: string; isDay: boolean } {
+  const p = nepalParts(now);
+  const isDay = p.hour >= 6 && p.hour < 18;
+  const hour12 = p.hour % 12 || 12;
+  const minute = String(p.minute).padStart(2, '0');
+  const suffix = p.hour < 12 ? 'AM' : 'PM';
+  const raw = `${hour12}:${minute} ${suffix}`;
+  return {
+    time: edition === 'ne' ? toDevanagariDigits(raw) : raw,
+    isDay,
+  };
+}
+
+/** Media duration badge, e.g. "12:30", "1:02:05", or "Live". */
+export function formatDuration(seconds: number | null, edition: Edition = 'en'): string {
+  if (seconds === null) return edition === 'ne' ? 'लाइभ' : 'Live';
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  const parts = hrs > 0 ? [hrs, mins, secs] : [mins, secs];
+  const formatted = parts.map((part, i) => (i === 0 ? String(part) : String(part).padStart(2, '0'))).join(':');
+  return localDigits(formatted, edition);
 }

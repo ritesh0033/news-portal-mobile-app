@@ -1,6 +1,9 @@
 import {
   compactNumber,
   formatDateTime,
+  formatDuration,
+  formatHeaderAdDate,
+  formatHeaderClock,
   nepalTodayIso,
   pick,
   relativeTime,
@@ -72,5 +75,21 @@ describe('weather formatting', () => {
     expect(weatherLabel(63, 'ne')).toBe('वर्षा');
     expect(temperatureLabel(24.4, 'en')).toBe('24°C');
     expect(temperatureLabel(24.4, 'ne')).toBe('२४°C');
+  });
+});
+
+describe('header and media formatting', () => {
+  it('formats compact header AD date and clock in Nepal time', () => {
+    const sample = new Date('2026-10-05T11:00:00Z'); // Mon, 5 Oct 2026, 4:45 PM NPT
+    expect(formatHeaderAdDate(sample)).toBe('Mon, Oct 5');
+    expect(formatHeaderClock(sample, 'en')).toEqual({ time: '4:45 PM', isDay: true });
+    expect(formatHeaderClock(sample, 'ne')).toEqual({ time: '४:४५ PM', isDay: true });
+  });
+
+  it('formats media durations and live badges', () => {
+    expect(formatDuration(null, 'en')).toBe('Live');
+    expect(formatDuration(null, 'ne')).toBe('लाइभ');
+    expect(formatDuration(750, 'en')).toBe('12:30');
+    expect(formatDuration(3725, 'ne')).toBe('१:०२:०५');
   });
 });

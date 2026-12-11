@@ -29,8 +29,14 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textFaint,
         headerTitleStyle: { fontWeight: '700' },
       }}>
-      <Tabs.Screen name="index" options={{ title: t('tabHome'), headerTitle: t('appName'), tabBarIcon: icon('home-outline', 'home') }} />
-      <Tabs.Screen name="categories" options={{ title: t('tabCategories'), tabBarIcon: icon('grid-outline', 'grid') }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: t('tabHome'),
+          headerShown: false,
+          tabBarIcon: icon('home-outline', 'home'),
+        }}
+      />
       <Tabs.Screen name="search" options={{ title: t('tabSearch'), tabBarIcon: icon('search-outline', 'search') }} />
       {/* Reporters and the superadmin only; readers never see the tab (the server still checks every call). */}
       <Tabs.Screen
