@@ -11,6 +11,9 @@ import type { CategoryTree, FeedFilters, NewsDetail, NewsListItem } from './type
 export const newsKeys = {
   all: (e: Edition) => [e, 'news'] as const,
   feed: (e: Edition, ward: number | null, f: FeedFilters) => [e, 'news', 'feed', ward, f] as const,
+  trending: (e: Edition, ward: number | null) => [e, 'news', 'trending', ward] as const,
+  categoryRow: (e: Edition, categoryId: number) => [e, 'news', 'categoryRow', categoryId] as const,
+  followed: (e: Edition, slugs: string[]) => [e, 'news', 'followed', slugs] as const,
   breaking: (e: Edition) => [e, 'news', 'breaking'] as const,
   banner: (e: Edition) => [e, 'news', 'banner'] as const,
   detail: (e: Edition, slug: string) => [e, 'news', 'detail', slug] as const,
@@ -67,6 +70,46 @@ export function useBanner() {
       return items;
     },
     staleTime: 60_000,
+  });
+}
+
+/** Discovery feed (20 items) used for the homepage's Trending Now strip. */
+export function useTrendingFeed() {
+  const edition = useEdition();
+  const wardId = usePreferencesStore((s) => s.ward?.id ?? null);
+  return useQuery({
+    queryKey: newsKeys.trending(edition, wardId),
+    queryFn: async ({ signal }) => {
+      const page = await api.getFeed({ ward: wardId, page: 1, pageSize: 20, signal });
+      cacheSummaries(page.results);
+      return page.results;
+    },
+    staleTime: 60_000,
+  });
+}
+
+/** One category's latest articles for a homepage CategoryRow / Editorial / Blog / Opinion section. */
+export function useCategoryFeed(categoryId: number | undefined, pageSize = 16) {
+  const edition = useEdition();
+  return useQuery({
+    queryKey: [...newsKeys.categoryRow(edition, categoryId ?? 0), pageSize] as const,
+    queryFn: async ({ signal }) => {
+      const page = await api.getFeed({ category: categoryId, page: 1, pageSize, signal });
+      cacheSummaries(page.results);
+      return page.results;
+    },
+    staleTime: 60_000,
+    enabled: categoryId != null && categoryId > 0,
+  });
+}
+
+export function useFollowedStories(slugs: string[]) {
+  const edition = useEdition();
+  return useQuery({
+    queryKey: newsKeys.followed(edition, slugs),
+    queryFn: ({ signal }) => api.getFollowedStories(slugs, signal),
+    staleTime: 60_000,
+    enabled: slugs.length > 0,
   });
 }
 

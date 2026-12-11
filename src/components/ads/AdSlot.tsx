@@ -21,10 +21,15 @@ const DEFAULT_RATIO: Record<AdSlotName, number> = {
  * Renders nothing while loading, on error, or when the slot is empty: an ad never
  * takes space it can't fill.
  */
-export function AdSlot({ slot, seed = 0 }: { slot: AdSlotName; seed?: number }) {
+export function AdSlot({ slot, seed = 0, index }: { slot: AdSlotName; seed?: number; index?: number }) {
   const { data } = useAds(slot);
   const { colors } = useTheme();
-  const ad = data && data.length > 0 ? data[(seed + LAUNCH_OFFSET) % data.length] : null;
+  const ad =
+    data && data.length > 0
+      ? index !== undefined
+        ? (data[index] ?? null)
+        : data[(seed + LAUNCH_OFFSET) % data.length]
+      : null;
   if (!ad) return null;
 
   const ratio = ad.width && ad.height ? ad.width / ad.height : DEFAULT_RATIO[slot];
@@ -35,11 +40,15 @@ export function AdSlot({ slot, seed = 0 }: { slot: AdSlotName; seed?: number }) 
 
   return (
     <View style={styles.wrap}>
-      <Pressable accessibilityRole="link" accessibilityLabel={ad.advertiser} onPress={open}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={ad.advertiser}
+        onPress={open}
+        style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
         <Image
           source={ad.image}
-          style={[styles.image, { aspectRatio: ratio, backgroundColor: colors.surface }]}
-          contentFit="contain"
+          style={[styles.image, { aspectRatio: ratio }]}
+          contentFit="cover"
         />
       </Pressable>
     </View>
@@ -48,5 +57,6 @@ export function AdSlot({ slot, seed = 0 }: { slot: AdSlotName; seed?: number }) 
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  image: { width: '100%', borderRadius: radius.sm },
+  card: { overflow: 'hidden', borderRadius: radius.sm, borderWidth: StyleSheet.hairlineWidth },
+  image: { width: '100%' },
 });

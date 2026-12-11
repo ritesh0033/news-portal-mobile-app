@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
@@ -14,7 +15,13 @@ import { spacing } from '@/theme';
 export default function SearchScreen() {
   const t = useT();
   const edition = useEdition();
-  const [query, setQuery] = useState('');
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const [prevQ, setPrevQ] = useState(q);
+  const [query, setQuery] = useState(q ?? '');
+  if (q !== prevQ) {
+    setPrevQ(q);
+    if (typeof q === 'string' && q.length > 0) setQuery(q);
+  }
   const search = useDebounce(query.trim(), 400);
   const ready = search.length >= 2;
   const feed = useFeed({ search }, SEARCH_PAGE_SIZE);

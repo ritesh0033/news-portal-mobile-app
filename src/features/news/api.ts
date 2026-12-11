@@ -41,6 +41,15 @@ export function getBanner(signal?: AbortSignal): Promise<NewsListItem[]> {
   return apiFetch('/news/banner/', { editioned: true, signal });
 }
 
+/** Followed stories by slug (≤ 20). Includes headline-only breaking items; does not count a view. */
+export function getFollowedStories(slugs: string[], signal?: AbortSignal): Promise<NewsListItem[]> {
+  return apiFetch('/news/followed/', {
+    editioned: true,
+    signal,
+    query: { slugs: slugs.slice(0, 20).join(',') },
+  });
+}
+
 /** Full article. Each call counts a view on the server — don't refetch needlessly. */
 export function getArticle(slug: string, signal?: AbortSignal): Promise<NewsDetail> {
   return apiFetch(`/news/${encodeURIComponent(slug)}/`, { auth: 'optional', editioned: true, signal });

@@ -1,154 +1,167 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { Fragment, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { apiErrorMessage } from '@/api/errors';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { AppNoticeBanner } from '@/components/app/AppNoticeBanner';
+import { HomeHeader } from '@/components/layout/HomeHeader';
+import { MediaSlider } from '@/components/media/MediaSlider';
+import { PhotoOfTheDayCard } from '@/components/media/PhotoOfTheDayCard';
 import { BannerCarousel } from '@/components/news/BannerCarousel';
+import { BlogSection } from '@/components/news/BlogSection';
 import { BreakingBar } from '@/components/news/BreakingBar';
-import { FeedList } from '@/components/news/FeedList';
-import { AppText } from '@/components/ui/AppText';
+import { CategoryRow } from '@/components/news/CategoryRow';
+import { EditorialSection } from '@/components/news/EditorialSection';
+import { NewsAutoSlider } from '@/components/news/NewsAutoSlider';
+import { OpinionSection } from '@/components/news/OpinionSection';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { FeedSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
-import { apiErrorMessage } from '@/api/errors';
-import { useReaderPlace } from '@/features/locations/hooks';
-import { useBanner, useBreaking, useFeed } from '@/features/news/hooks';
+import { useMediaList, usePhotoOfTheDay } from '@/features/media/hooks';
+import { useBanner, useBreaking, useCategories, useTrendingFeed } from '@/features/news/hooks';
+import {
+  DEDICATED_SECTION_SLUGS,
+  WIDE_CATEGORY_SLUGS,
+  rankByViews,
+  sortCategoriesByPriority,
+} from '@/features/news/ranking';
 import { useT } from '@/i18n';
-import { pick, temperatureLabel, weatherLabel } from '@/lib/format';
-import { useEdition, usePreferencesStore } from '@/stores/preferences.store';
-import { radius, spacing, useTheme } from '@/theme';
-
-/**
- * Web-parity live place + weather chip (`HeaderLocation` + `Clock` weather):
- * shows the reader's IP-guessed place straight away, upgrading to GPS when tapped or granted.
- */
-function ReaderPlaceChip() {
-  const t = useT();
-  const edition = useEdition();
-  const { colors } = useTheme();
-  const { place, permission, requestPreciseLocation } = useReaderPlace();
-
-  const placeLabel = place ? pick(place.nameEn, place.name, edition) : t('myLocation');
-  const weatherText = place?.weather
-    ? ` · ${temperatureLabel(place.weather.temperatureC, edition)} ${weatherLabel(place.weather.weatherCode, edition)}`
-    : '';
-
-  const onPress = async () => {
-    const ok = await requestPreciseLocation();
-    if (!ok && permission === 'denied') {
-      Alert.alert(t('myLocation'), t('locationBlockedHint'));
-    }
-  };
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={place?.source === 'gps' ? placeLabel : t('usePreciseLocation')}
-      onPress={onPress}
-      style={[styles.chip, { backgroundColor: colors.surface }]}>
-      <Ionicons
-        name={place?.source === 'gps' ? 'navigate' : 'navigate-outline'}
-        size={15}
-        color={colors.primary}
-      />
-      <AppText variant="label" numberOfLines={1} style={styles.chipText}>
-        {placeLabel}
-        {weatherText}
-      </AppText>
-    </Pressable>
-  );
-}
+import { useEdition } from '@/stores/preferences.store';
+import { spacing, useTheme } from '@/theme';
 
 export default function HomeScreen() {
   const t = useT();
   const edition = useEdition();
-  const hasWard = usePreferencesStore((s) => s.ward != null);
-  const feed = useFeed();
+  const { colors } = useTheme();
+  const queryClient = useQueryClient();
+
   const breaking = useBreaking();
   const banner = useBanner();
+  const trendingFeed = useTrendingFeed();
+  const categories = useCategories();
+  const media = useMediaList();
+  const photoOfTheDay = usePhotoOfTheDay();
   const [refreshing, setRefreshing] = useState(false);
-
-  const items = feed.data?.pages.flatMap((p) => p.results) ?? [];
 
   const refresh = async () => {
     setRefreshing(true);
-    await Promise.allSettled([feed.refetch(), breaking.refetch(), banner.refetch()]);
+    await Promise.allSettled([
+      breaking.refetch(),
+      banner.refetch(),
+      trendingFeed.refetch(),
+      categories.refetch(),
+      media.refetch(),
+      photoOfTheDay.refetch(),
+      queryClient.invalidateQueries({ queryKey: [edition, 'news', 'categoryRow'] }),
+      queryClient.invalidateQueries({ queryKey: [edition, 'ads'] }),
+    ]);
     setRefreshing(false);
   };
 
-  if (feed.isPending) {
+  const isInitialLoading = categories.isPending && banner.isPending && trendingFeed.isPending;
+  const hasCoreData =
+    (categories.data?.length ?? 0) > 0 ||
+    (banner.data?.length ?? 0) > 0 ||
+    (trendingFeed.data?.length ?? 0) > 0;
+  const isInitialError = categories.isError && trendingFeed.isError && !hasCoreData;
+
+  if (isInitialLoading) {
     return (
-      <View style={styles.screen}>
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <HomeHeader />
         <OfflineBanner />
         <FeedSkeleton />
       </View>
     );
   }
 
-  if (feed.isError && items.length === 0) {
+  if (isInitialError) {
     return (
-      <View style={styles.screen}>
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <HomeHeader />
         <OfflineBanner />
-        <ErrorState message={apiErrorMessage(feed.error, edition)} onRetry={refresh} />
+        <ErrorState message={apiErrorMessage(categories.error ?? trendingFeed.error, edition)} onRetry={refresh} />
       </View>
     );
   }
 
-  const header = (
-    <View>
-      <AppNoticeBanner />
-      <View style={styles.headerRow}>
-        <ReaderPlaceChip />
-      </View>
-      <BreakingBar items={breaking.data ?? []} />
-      <AdSlot slot="home_top" />
-      <BannerCarousel items={banner.data ?? []} />
-      <AppText variant="subheading" style={styles.section}>
-        {hasWard ? t('latestForYou') : t('nationalFeed')}
-      </AppText>
-    </View>
+  const allCategories = categories.data ?? [];
+  const trending = rankByViews(trendingFeed.data ?? []).slice(0, 10);
+  const sectionCategories = sortCategoriesByPriority(
+    allCategories.filter((c) => !DEDICATED_SECTION_SLUGS.includes(c.slug)),
   );
+  const wideCategories = sectionCategories.filter((c) => WIDE_CATEGORY_SLUGS.includes(c.slug));
+  const mainCategories = sectionCategories.filter((c) => !WIDE_CATEGORY_SLUGS.includes(c.slug));
+  const blogCategory = allCategories.find((c) => c.slug === 'blog');
+  const hasEntertainment = wideCategories.some((c) => c.slug === 'entertainment');
+  const photo = photoOfTheDay.data ?? null;
+  const latestMedia = media.data?.results ?? [];
 
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <HomeHeader />
       <OfflineBanner />
-      <FeedList
-        items={items}
-        header={header}
-        empty={<EmptyState message={t('feedEmpty')} />}
-        withAds
-        refreshing={refreshing}
-        onRefresh={refresh}
-        onEndReached={() => {
-          if (feed.hasNextPage && !feed.isFetchingNextPage && !feed.isFetchNextPageError) feed.fetchNextPage();
-        }}
-        loadingMore={feed.isFetchingNextPage}
-        loadMoreFailed={feed.isFetchNextPageError}
-      />
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }>
+        <AppNoticeBanner />
+
+        <View style={styles.topBand}>
+          <BreakingBar items={breaking.data ?? []} />
+          <EditorialSection variant="banner" />
+          <BannerCarousel items={banner.data ?? []} />
+        </View>
+
+        <AdSlot slot="home_top" />
+
+        <NewsAutoSlider items={trending} />
+
+        {sectionCategories.length === 0 ? (
+          <EmptyState message={t('feedEmpty')} />
+        ) : (
+          mainCategories.map((category) => (
+            <Fragment key={category.id}>
+              {category.slug === 'society' ? <AdSlot slot="home_top" index={1} /> : null}
+              <CategoryRow category={category} />
+            </Fragment>
+          ))
+        )}
+
+        <AdSlot slot="home_top" index={2} />
+
+        {/* Sidebar sections stacked below main categories, matching web < lg */}
+        <EditorialSection variant="sidebar" />
+        {blogCategory ? <BlogSection category={blogCategory} /> : null}
+        <AdSlot slot="home_side" />
+        <OpinionSection />
+
+        {wideCategories.map((category) => (
+          <Fragment key={category.id}>
+            <CategoryRow category={category} columns={4} />
+            {category.slug === 'entertainment' && photo ? (
+              <PhotoOfTheDayCard photo={photo} variant="section" />
+            ) : null}
+          </Fragment>
+        ))}
+
+        {!hasEntertainment && photo ? <PhotoOfTheDayCard photo={photo} variant="section" /> : null}
+
+        <MediaSlider items={latestMedia} />
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  headerRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-  },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'flex-start',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    maxWidth: '100%',
-  },
-  chipText: { flexShrink: 1 },
-  section: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+  topBand: { paddingTop: spacing.xs },
+  scrollContent: { paddingBottom: spacing.xxl + spacing.lg },
 });

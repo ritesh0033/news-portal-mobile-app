@@ -1,4 +1,13 @@
-// Mirrors backend/calendar_app/serializers.py — RashifalSerializer.
+// Mirrors backend/calendar_app/serializers.py — CalendarDaySerializer & RashifalSerializer.
+
+export interface CalendarDay {
+  id: number;
+  bs_date: string; // e.g. "2082-05-18"
+  ad_date: string; // Gregorian ISO date
+  tithi: string;
+  event: string;
+  is_holiday: boolean;
+}
 
 export type RashifalSign =
   | 'mesh'
