@@ -1,23 +1,29 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
-import { useT } from '@/i18n';
-import { useEdition } from '@/stores/preferences.store';
-import { spacing } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
-/** Shared shell for login and register: title, edition note, fields, error line. */
+/** Shared centered shell for login and register: pill title badge, fields, error line. */
 export function AuthForm({ title, error, children }: { title: string; error?: string | null; children: ReactNode }) {
-  const t = useT();
-  const edition = useEdition();
+  const { colors } = useTheme();
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
-          <AppText variant="title">{title}</AppText>
-          <AppText tone="muted">{t('accountEditionNote', { edition: edition === 'ne' ? 'नेपाली' : 'English' })}</AppText>
+        <View style={styles.inner}>
+          <View style={styles.header}>
+            <View style={[styles.titleBadge, { backgroundColor: colors.primary }]}>
+              <AppText variant="heading" tone="inverse" style={styles.titleText}>
+                {title.toUpperCase()}
+              </AppText>
+            </View>
+          </View>
+          {children}
+          {error ? (
+            <AppText tone="primary" style={styles.errorText}>
+              {error}
+            </AppText>
+          ) : null}
         </View>
-        {children}
-        {error ? <AppText tone="primary">{error}</AppText> : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -25,6 +31,35 @@ export function AuthForm({ title, error, children }: { title: string; error?: st
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: spacing.xl, gap: spacing.lg },
-  header: { gap: spacing.sm, marginBottom: spacing.sm },
+  content: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.xl,
+  },
+  inner: {
+    width: '100%',
+    maxWidth: 420,
+    gap: spacing.md,
+  },
+  header: {
+    width: '100%',
+    marginBottom: spacing.sm,
+  },
+  titleBadge: {
+    width: '100%',
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  titleText: {
+    textAlign: 'center',
+    letterSpacing: 1.5,
+  },
+  errorText: {
+    textAlign: 'center',
+  },
 });

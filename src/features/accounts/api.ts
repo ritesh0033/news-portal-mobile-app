@@ -8,6 +8,11 @@ export function login(edition: Edition, payload: LoginPayload): Promise<TokenPai
   return apiFetch('/auth/login/', { method: 'POST', body: { ...payload, edition }, edition });
 }
 
+/** Exchanges a Google ID token for an edition-scoped JWT pair. */
+export function googleLogin(edition: Edition, credential: string): Promise<TokenPair> {
+  return apiFetch('/auth/google/', { method: 'POST', body: { credential, edition }, edition });
+}
+
 /** Creates a reader account in the edition and answers with tokens straight away. */
 export function register(edition: Edition, payload: RegisterPayload): Promise<RegisterResponse> {
   return apiFetch('/auth/register/', { method: 'POST', body: { ...payload, edition }, edition });

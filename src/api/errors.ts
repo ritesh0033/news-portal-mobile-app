@@ -22,7 +22,7 @@ export class NetworkError extends Error {
 /** An endpoint that needs a login was called without a session. */
 export class AuthRequiredError extends Error {
   constructor() {
-    super('Sign in required');
+    super('Login required');
     this.name = 'AuthRequiredError';
   }
 }
@@ -57,7 +57,7 @@ export function apiErrorMessage(error: unknown, edition: Edition): string {
     return edition === 'ne' ? 'इन्टरनेट जडान छैन। फेरि प्रयास गर्नुहोस्।' : 'No connection. Please try again.';
   }
   if (error instanceof AuthRequiredError) {
-    return edition === 'ne' ? 'कृपया लगइन गर्नुहोस्।' : 'Please sign in.';
+    return edition === 'ne' ? 'कृपया लगइन गर्नुहोस्।' : 'Please log in.';
   }
   if (error instanceof ApiError) {
     const msg = firstMessage(error.payload);
