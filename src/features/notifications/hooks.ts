@@ -8,7 +8,7 @@ export const notificationKeys = {
   list: (e: Edition) => [e, 'notifications'] as const,
 };
 
-export function useNotifications() {
+export function useNotifications(options?: { refetchInterval?: number | false }) {
   const edition = useEdition();
   const signedIn = useIsSignedIn(edition);
   return useInfiniteQuery({
@@ -17,8 +17,24 @@ export function useNotifications() {
     initialPageParam: 1,
     getNextPageParam: (last, _all, page) => (last.next ? page + 1 : undefined),
     enabled: signedIn,
-    staleTime: 30_000,
+    staleTime: 10_000,
+    refetchOnMount: 'always',
+    refetchInterval: signedIn ? (options?.refetchInterval ?? 30_000) : false,
+    refetchIntervalInBackground: false,
   });
+}
+
+/** Live count of unread notifications loaded for the active edition. */
+export function useUnreadNotificationsCount(): number {
+  const { data } = useNotifications();
+  if (!data?.pages) return 0;
+  let count = 0;
+  for (const page of data.pages) {
+    for (const item of page.results) {
+      if (!item.is_read) count += 1;
+    }
+  }
+  return count;
 }
 
 export function useMarkNotificationRead() {

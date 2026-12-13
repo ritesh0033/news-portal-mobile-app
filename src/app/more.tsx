@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -59,6 +59,7 @@ export default function MoreScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
+      <Stack.Screen options={{ title: t('tabMore') }} />
       <AccountCard />
       {caps.canWrite ? (
         <View style={styles.group}>

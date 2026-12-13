@@ -86,6 +86,7 @@ export default function RootLayout() {
                 <Stack.Screen name="category/[slug]" options={{ title: '' }} />
                 <Stack.Screen name="me/saved" options={{ title: '' }} />
                 <Stack.Screen name="me/history" options={{ title: '' }} />
+                <Stack.Screen name="more" options={{ title: '' }} />
                 <Stack.Screen name="settings" options={{ title: '' }} />
               </Stack>
               </AppGate>

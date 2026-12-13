@@ -43,7 +43,6 @@ export default function TabsLayout() {
         name="newsroom"
         options={{ title: t('tabNewsroom'), href: canWrite ? undefined : null, tabBarIcon: icon('create-outline', 'create') }}
       />
-      <Tabs.Screen name="more" options={{ title: t('tabMore'), tabBarIcon: icon('person-circle-outline', 'person-circle') }} />
     </Tabs>
   );
 }

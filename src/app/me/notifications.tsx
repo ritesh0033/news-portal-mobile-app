@@ -17,7 +17,7 @@ export default function NotificationsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const signedIn = useIsSignedIn(edition);
-  const notifications = useNotifications();
+  const notifications = useNotifications({ refetchInterval: 15_000 });
   const markRead = useMarkNotificationRead();
   const items = notifications.data?.pages.flatMap((p) => p.results) ?? [];
 
