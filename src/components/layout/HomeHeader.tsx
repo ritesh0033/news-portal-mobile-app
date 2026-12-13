@@ -6,22 +6,22 @@ import { Alert, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { useCapabilities, useLogout, useMe } from '@/features/accounts/hooks';
 import { useCompanyDetails } from '@/features/feedback/hooks';
 import { useReaderPlace } from '@/features/locations/hooks';
 import { useCategories } from '@/features/news/hooks';
 import { orderBySections } from '@/features/news/ranking';
+import { useUnreadNotificationsCount } from '@/features/notifications/hooks';
 import { useT } from '@/i18n';
 import {
   formatBsDate,
   formatHeaderAdDate,
   formatHeaderClock,
   getTodayBs,
+  localDigits,
   pick,
   temperatureLabel,
 } from '@/lib/format';
 import { useEdition, usePreferencesStore } from '@/stores/preferences.store';
-import { useIsSignedIn } from '@/stores/session.store';
 import { radius, spacing, useTheme } from '@/theme';
 import { BrandGradientBar } from './BrandGradientBar';
 
@@ -32,7 +32,7 @@ const LOGO_DARK = require('../../../assets/images/logo-national-press-dark.png')
  * Web-parity mobile masthead header matching `frontend/src/components/layout/Header.tsx` (< lg):
  * - Top 6px brand→accent gradient strip
  * - Hamburger trigger + Logo + stacked Date / Clock / Weather on the left
- * - Language toggle pill + Log in / Account pill on the right
+ * - Notifications + More buttons on the right
  * - Bottom 4px accent→brand gradient strip
  */
 export function HomeHeader() {
@@ -42,16 +42,12 @@ export function HomeHeader() {
   const edition = useEdition();
   const setEdition = usePreferencesStore((s) => s.setEdition);
   const { dark, colors } = useTheme();
-  const signedIn = useIsSignedIn(edition);
-  const me = useMe();
-  const caps = useCapabilities();
-  const logout = useLogout();
   const { data: company } = useCompanyDetails();
   const { data: categories } = useCategories();
   const { place, permission, requestPreciseLocation } = useReaderPlace();
+  const unreadCount = useUnreadNotificationsCount();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [now, setNow] = useState(() => new Date());
 
@@ -71,10 +67,6 @@ export function HomeHeader() {
   const targetEdition = edition === 'en' ? 'ne' : 'en';
 
   const visibleCategories = orderBySections(categories ?? []).filter((c) => c.show_in_menu);
-
-  const activeUser = me.data;
-  const displayName = activeUser ? pick(activeUser.full_name, activeUser.full_name_np, edition) || activeUser.email : t('myAccount');
-  const avatarUrl = activeUser?.avatar ?? null;
 
   const onWeatherPress = async () => {
     const ok = await requestPreciseLocation();
@@ -141,37 +133,32 @@ export function HomeHeader() {
           </View>
         </View>
 
-        {/* Right group: Log in / Account */}
+        {/* Right group: Notifications + More */}
         <View style={styles.rightGroup}>
-          {signedIn ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={displayName}
-              onPress={() => setAccountOpen(true)}
-              style={({ pressed }) => [
-                styles.accountPill,
-                { borderColor: colors.border, opacity: pressed ? 0.75 : 1 },
-              ]}>
-              {avatarUrl ? (
-                <Image source={avatarUrl} style={styles.avatar} contentFit="cover" />
-              ) : (
-                <View style={[styles.avatar, styles.avatarFallback, { backgroundColor: colors.brand }]}>
-                  <AppText style={styles.avatarInitial}>{displayName.charAt(0).toUpperCase()}</AppText>
-                </View>
-              )}
-              <Ionicons name="chevron-down" size={14} color={colors.textMuted} />
-            </Pressable>
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/(auth)/login')}
-              style={({ pressed }) => [
-                styles.pill,
-                { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-              ]}>
-              <AppText style={[styles.pillText, { color: colors.text }]}>{t('logIn')}</AppText>
-            </Pressable>
-          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('notifications')}
+            onPress={() => router.push('/me/notifications')}
+            hitSlop={6}
+            style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.6 : 1 }]}>
+            <Ionicons name="notifications-outline" size={28} color={colors.textMuted} />
+            {unreadCount > 0 ? (
+              <View style={[styles.unreadBadge, { backgroundColor: colors.primary, borderColor: colors.background }]}>
+                <AppText style={styles.unreadBadgeText}>
+                  {unreadCount > 9 ? `${localDigits(9, edition)}+` : localDigits(unreadCount, edition)}
+                </AppText>
+              </View>
+            ) : null}
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('tabMore')}
+            onPress={() => router.push('/more')}
+            hitSlop={6}
+            style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.6 : 1 }]}>
+            <Ionicons name="person-circle-outline" size={28} color={colors.textMuted} />
+          </Pressable>
         </View>
       </View>
 
@@ -289,78 +276,6 @@ export function HomeHeader() {
           </View>
         </View>
       </Modal>
-
-      {/* Account Menu Modal (mirrors frontend/src/components/layout/AccountMenu.tsx) */}
-      <Modal visible={accountOpen} transparent animationType="fade" onRequestClose={() => setAccountOpen(false)}>
-        <Pressable style={styles.accountOverlay} onPress={() => setAccountOpen(false)}>
-          <View
-            style={[
-              styles.accountMenu,
-              {
-                top: insets.top + 56,
-                backgroundColor: colors.background,
-                borderColor: colors.border,
-              },
-            ]}>
-            <View style={[styles.accountHeader, { borderBottomColor: colors.border }]}>
-              <AppText variant="label" numberOfLines={1}>
-                {displayName}
-              </AppText>
-              {activeUser?.email ? (
-                <AppText variant="caption" tone="muted" numberOfLines={1}>
-                  {activeUser.email}
-                </AppText>
-              ) : null}
-            </View>
-            {caps.canWrite ? (
-              <Pressable
-                onPress={() => {
-                  setAccountOpen(false);
-                  router.push('/(tabs)/newsroom');
-                }}
-                style={styles.accountItem}>
-                <AppText variant="label" style={{ color: colors.brand }}>
-                  {t('tabNewsroom')}
-                </AppText>
-              </Pressable>
-            ) : null}
-            <Pressable
-              onPress={() => {
-                setAccountOpen(false);
-                router.push('/me/saved');
-              }}
-              style={styles.accountItem}>
-              <AppText variant="body">{t('savedArticles')}</AppText>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                setAccountOpen(false);
-                router.push('/me/notifications');
-              }}
-              style={styles.accountItem}>
-              <AppText variant="body">{t('notifications')}</AppText>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                setAccountOpen(false);
-                router.push('/settings');
-              }}
-              style={styles.accountItem}>
-              <AppText variant="body">{t('settings')}</AppText>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                setAccountOpen(false);
-                logout.mutate();
-              }}
-              style={[styles.accountItem, styles.accountLogout, { borderTopColor: colors.border }]}>
-              <AppText variant="body" style={{ color: colors.breaking }}>
-                {t('signOut')}
-              </AppText>
-            </Pressable>
-          </View>
-        </Pressable>
-      </Modal>
     </View>
   );
 }
@@ -421,40 +336,30 @@ const styles = StyleSheet.create({
     gap: 6,
     flexShrink: 0,
   },
-  pill: {
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-  },
-  pillText: {
-    fontSize: 11,
-    fontWeight: '600',
-    lineHeight: 14,
-  },
-  accountPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    padding: 3,
-    paddingRight: 7,
-  },
-  avatar: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-  },
-  avatarFallback: {
+  iconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarInitial: {
+  unreadBadge: {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    paddingHorizontal: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unreadBadgeText: {
     color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '700',
-    lineHeight: 14,
+    fontSize: 9,
+    fontWeight: '800',
+    lineHeight: 11,
   },
   drawerOverlay: { flex: 1, flexDirection: 'row' },
   drawerBackdrop: StyleSheet.absoluteFill,
@@ -496,20 +401,4 @@ const styles = StyleSheet.create({
   drawerDivider: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1 },
   drawerFooter: { paddingTop: spacing.md },
   drawerEmoji: { fontSize: 15, lineHeight: 20 },
-  accountOverlay: { flex: 1 },
-  accountMenu: {
-    position: 'absolute',
-    right: spacing.lg,
-    width: 210,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOpacity: 0.16,
-    shadowRadius: 10,
-    elevation: 10,
-  },
-  accountHeader: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
-  accountItem: { paddingHorizontal: spacing.lg, paddingVertical: 11 },
-  accountLogout: { borderTopWidth: StyleSheet.hairlineWidth },
 });
