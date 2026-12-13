@@ -1,16 +1,21 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AuthForm } from '@/components/accounts/AuthForm';
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
-import { useRegister } from '@/features/accounts/hooks';
+import { syncWardIfUnset, useGoogleAuth, useRegister } from '@/features/accounts/hooks';
+import type { User } from '@/features/accounts/types';
 import { useT } from '@/i18n';
 import { useEdition, usePreferencesStore } from '@/stores/preferences.store';
+import { radius, spacing, useTheme } from '@/theme';
 
 export default function RegisterScreen() {
   const t = useT();
   const edition = useEdition();
+  const { dark, colors } = useTheme();
   const router = useRouter();
   const register = useRegister();
   const wardId = usePreferencesStore((s) => s.ward?.id);
@@ -19,7 +24,16 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
 
+  const finishAuth = async (user?: User) => {
+    if (user) await syncWardIfUnset(user.ward);
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+
+  const google = useGoogleAuth(finishAuth);
+
   const submit = () => {
+    google.clearError();
     register.mutate(
       {
         full_name: fullName.trim(),
@@ -29,17 +43,14 @@ export default function RegisterScreen() {
         // The device's ward becomes the account's location preference.
         ward: wardId,
       },
-      {
-        onSuccess: () => {
-          if (router.canGoBack()) router.back();
-          else router.replace('/');
-        },
-      },
+      { onSuccess: () => void finishAuth() },
     );
   };
 
+  const activeError = google.errorMessage ?? (register.isError ? apiErrorMessage(register.error, edition) : null);
+
   return (
-    <AuthForm title={t('register')} error={register.isError ? apiErrorMessage(register.error, edition) : null}>
+    <AuthForm title={t('register')} error={activeError}>
       <TextField label={t('fullName')} value={fullName} onChangeText={setFullName} autoComplete="name" textContentType="name" />
       <TextField
         label={t('email')}
@@ -58,14 +69,65 @@ export default function RegisterScreen() {
         autoComplete="new-password"
         textContentType="newPassword"
       />
-      <TextField label={t('phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" />
+      <TextField
+        label={t('phone')}
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        returnKeyType="done"
+        onSubmitEditing={submit}
+      />
       <Button
         title={t('register')}
         onPress={submit}
         loading={register.isPending}
-        disabled={!fullName.trim() || !email.trim() || password.length < 8}
+        disabled={!fullName.trim() || !email.trim() || password.length < 8 || google.isPending}
+        style={styles.pillButton}
       />
-      <Button title={`${t('haveAccount')} ${t('signIn')}`} variant="ghost" onPress={() => router.replace('/(auth)/login')} />
+
+      <View style={styles.dividerRow}>
+        <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+        <AppText variant="caption" tone="muted">
+          {t('or')}
+        </AppText>
+        <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+      </View>
+
+      <Button
+        title={t('continueWithGoogle')}
+        icon="logo-google"
+        backgroundColor={dark ? '#2563EB' : '#1A73E8'}
+        textColor="#FFFFFF"
+        onPress={() => void google.trigger()}
+        loading={google.isPending}
+        disabled={register.isPending}
+        style={styles.pillButton}
+      />
+
+      <Button
+        title={`${t('haveAccount')} ${t('signIn')}`}
+        backgroundColor={colors.primary}
+        textColor="#FFFFFF"
+        onPress={() => router.replace('/(auth)/login')}
+        style={styles.pillButton}
+      />
     </AuthForm>
   );
 }
+
+const styles = StyleSheet.create({
+  pillButton: {
+    borderRadius: radius.md,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginVertical: spacing.xs,
+  },
+  dividerLine: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
+  },
+});
