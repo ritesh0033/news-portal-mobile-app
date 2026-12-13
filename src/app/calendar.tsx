@@ -1,63 +1,105 @@
 import { Stack } from 'expo-router';
+import NepaliDate from 'nepali-datetime';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import NepaliDate from 'nepali-datetime';
 import { AppText } from '@/components/ui/AppText';
 import { useCalendarDay, useCalendarDays } from '@/features/calendar/hooks';
 import { useT } from '@/i18n';
-import { bsDateKey, formatBsDate, getTodayBs, localDigits, nepaliWeekday, toDevanagariDigits } from '@/lib/format';
+import {
+  bsDateKey,
+  englishWeekday,
+  formatAdDate,
+  formatAdIsoDate,
+  formatAdMonthTitle,
+  formatBsDate,
+  getTodayBs,
+  nepalAdParts,
+  nepaliWeekday,
+  toDevanagariDigits,
+} from '@/lib/format';
 import { useEdition } from '@/stores/preferences.store';
 import { radius, spacing, useTheme } from '@/theme';
 
 const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEEKDAYS_NP = ['आइत', 'सोम', 'मंगल', 'बुध', 'बिहि', 'शुक्र', 'शनि'];
 
+interface MonthCursor {
+  year: number;
+  month: number;
+}
+
+function shiftMonth(prev: MonthCursor, delta: number): MonthCursor {
+  let m = prev.month + delta;
+  let y = prev.year;
+  if (m < 0) {
+    m = 11;
+    y -= 1;
+  } else if (m > 11) {
+    m = 0;
+    y += 1;
+  }
+  return { year: y, month: m };
+}
+
+function toIsoDate(year: number, monthIndex: number, day: number): string {
+  return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 export default function CalendarScreen() {
   const t = useT();
   const edition = useEdition();
   const { colors } = useTheme();
+  const isNepali = edition === 'ne';
+
+  const now = useMemo(() => new Date(), []);
   const todayBs = useMemo(() => getTodayBs(), []);
-  const [cursor, setCursor] = useState(() => ({ year: todayBs.getYear(), month: todayBs.getMonth() }));
+  const todayAd = useMemo(() => nepalAdParts(now), [now]);
+
+  const [bsCursor, setBsCursor] = useState<MonthCursor>(() => ({ year: todayBs.getYear(), month: todayBs.getMonth() }));
+  const [adCursor, setAdCursor] = useState<MonthCursor>(() => ({ year: todayAd.year, month: todayAd.month }));
+  const activeCursor = isNepali ? bsCursor : adCursor;
 
   const monthInfo = useMemo(() => {
-    const first = new NepaliDate(cursor.year, cursor.month, 1);
-    const totalDays = NepaliDate.getDaysOfMonth(cursor.year, cursor.month);
-    const last = new NepaliDate(cursor.year, cursor.month, totalDays);
-    const startDow = first.getDay();
-    const toIso = (d: Date) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const title = edition === 'ne' ? first.formatNepali('MMMM YYYY') : first.format('MMMM YYYY');
+    if (isNepali) {
+      const first = new NepaliDate(bsCursor.year, bsCursor.month, 1);
+      const totalDays = NepaliDate.getDaysOfMonth(bsCursor.year, bsCursor.month);
+      const last = new NepaliDate(bsCursor.year, bsCursor.month, totalDays);
+      const toLocalIso = (d: Date) => toIsoDate(d.getFullYear(), d.getMonth(), d.getDate());
+      return {
+        title: first.formatNepali('MMMM YYYY'),
+        totalDays,
+        startDow: first.getDay(),
+        fromIso: toLocalIso(first.getDateObject()),
+        toIso: toLocalIso(last.getDateObject()),
+      };
+    }
+
+    const totalDays = new Date(Date.UTC(adCursor.year, adCursor.month + 1, 0)).getUTCDate();
+    const startDow = new Date(Date.UTC(adCursor.year, adCursor.month, 1)).getUTCDay();
     return {
-      title,
+      title: formatAdMonthTitle(adCursor.year, adCursor.month),
       totalDays,
       startDow,
-      fromIso: toIso(first.getDateObject()),
-      toIso: toIso(last.getDateObject()),
+      fromIso: toIsoDate(adCursor.year, adCursor.month, 1),
+      toIso: toIsoDate(adCursor.year, adCursor.month, totalDays),
     };
-  }, [cursor, edition]);
+  }, [isNepali, bsCursor, adCursor]);
 
-  const todayKey = bsDateKey(todayBs);
-  const todayInfo = useCalendarDay(todayKey);
+  const todayBsKey = bsDateKey(todayBs);
+  const todayKey = isNepali ? todayBsKey : todayAd.iso;
+  const todayInfo = useCalendarDay(todayBsKey);
   const rangeInfo = useCalendarDays(monthInfo.fromIso, monthInfo.toIso);
-  const byBsDate = useMemo(() => {
+  const byDate = useMemo(() => {
     const map = new Map<string, { event: string; tithi: string; is_holiday: boolean }>();
-    for (const row of rangeInfo.data ?? []) map.set(row.bs_date, row);
+    for (const row of rangeInfo.data ?? []) {
+      map.set(isNepali ? row.bs_date : row.ad_date, row);
+    }
     return map;
-  }, [rangeInfo.data]);
+  }, [rangeInfo.data, isNepali]);
 
   const stepMonth = (delta: number) => {
-    setCursor((prev) => {
-      let m = prev.month + delta;
-      let y = prev.year;
-      if (m < 0) {
-        m = 11;
-        y -= 1;
-      } else if (m > 11) {
-        m = 0;
-        y += 1;
-      }
-      return { year: y, month: m };
-    });
+    if (isNepali) setBsCursor((prev) => shiftMonth(prev, delta));
+    else setAdCursor((prev) => shiftMonth(prev, delta));
   };
 
   const cells: (number | null)[] = [
@@ -66,8 +108,11 @@ export default function CalendarScreen() {
   ];
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const monthEvents = Array.from(byBsDate.entries()).filter(([, v]) => Boolean(v.event));
-  const weekdays = edition === 'ne' ? WEEKDAYS_NP : WEEKDAYS_EN;
+  const monthEvents = Array.from(byDate.entries()).filter(([, v]) => Boolean(v.event));
+  const weekdays = isNepali ? WEEKDAYS_NP : WEEKDAYS_EN;
+  const todayHeading = isNepali
+    ? `${formatBsDate(todayBs, 'ne')} · ${nepaliWeekday(todayBs.getDay())}`
+    : `${formatAdDate(now)} · ${englishWeekday(todayAd.weekday)}`;
 
   return (
     <ScrollView contentContainerStyle={[styles.scroll, { backgroundColor: colors.background }]}>
@@ -78,9 +123,7 @@ export default function CalendarScreen() {
         <AppText variant="caption" style={[styles.todayKicker, { color: colors.brand }]}>
           {t('todaysCalendar').toUpperCase()}
         </AppText>
-        <AppText variant="heading">
-          {formatBsDate(todayBs, 'ne')} · {nepaliWeekday(todayBs.getDay())}
-        </AppText>
+        <AppText variant="heading">{todayHeading}</AppText>
         {todayInfo.data?.tithi ? (
           <AppText variant="label" tone="muted">
             {todayInfo.data.tithi}
@@ -127,8 +170,8 @@ export default function CalendarScreen() {
       <View style={styles.grid}>
         {cells.map((day, idx) => {
           if (day === null) return <View key={`empty-${idx}`} style={styles.cell} />;
-          const key = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-          const row = byBsDate.get(key);
+          const key = toIsoDate(activeCursor.year, activeCursor.month, day);
+          const row = byDate.get(key);
           const isToday = key === todayKey;
           const isSaturday = idx % 7 === 6;
           const holiday = row?.is_holiday || isSaturday;
@@ -149,7 +192,7 @@ export default function CalendarScreen() {
                       ? { color: colors.brand, fontWeight: '700' }
                       : { color: colors.text },
                 ]}>
-                {edition === 'ne' ? toDevanagariDigits(day) : localDigits(day, edition)}
+                {isNepali ? toDevanagariDigits(day) : String(day)}
               </AppText>
               {row?.event ? (
                 <View style={[styles.eventDot, { backgroundColor: isToday ? '#FFFFFF' : colors.brand }]} />
@@ -166,10 +209,10 @@ export default function CalendarScreen() {
             {t('noEventsToday')}
           </AppText>
         ) : (
-          monthEvents.map(([bsDate, row]) => (
-            <View key={bsDate} style={[styles.eventRow, { borderColor: colors.border }]}>
+          monthEvents.map(([dateKey, row]) => (
+            <View key={dateKey} style={[styles.eventRow, { borderColor: colors.border }]}>
               <AppText variant="label" style={row.is_holiday ? { color: colors.brand } : undefined}>
-                {edition === 'ne' ? toDevanagariDigits(bsDate) : bsDate}
+                {isNepali ? toDevanagariDigits(dateKey) : formatAdIsoDate(dateKey)}
               </AppText>
               <AppText variant="body" tone="muted" style={styles.eventText}>
                 {row.event}

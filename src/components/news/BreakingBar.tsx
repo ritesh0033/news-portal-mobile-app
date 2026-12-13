@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -63,7 +64,7 @@ function ShortcutButtons({ variant }: { variant: 'bar' | 'row' }) {
               opacity: pressed ? 0.75 : 1,
             },
           ]}>
-          <AppText style={styles.rowEmoji}>📅</AppText>
+          <Ionicons name="calendar-outline" size={18} color={colors.primary} />
           <AppText variant="label" style={styles.rowBtnLabel} numberOfLines={1}>
             {t('calendar')}
           </AppText>
@@ -79,7 +80,7 @@ function ShortcutButtons({ variant }: { variant: 'bar' | 'row' }) {
               opacity: pressed ? 0.75 : 1,
             },
           ]}>
-          <AppText style={styles.rowEmoji}>🔮</AppText>
+          <Ionicons name="sparkles-outline" size={18} color={colors.primary} />
           <AppText variant="label" style={styles.rowBtnLabel} numberOfLines={1}>
             {t('horoscope')}
           </AppText>
@@ -95,7 +96,7 @@ function ShortcutButtons({ variant }: { variant: 'bar' | 'row' }) {
         accessibilityLabel={t('calendar')}
         onPress={() => router.push('/calendar')}
         style={({ pressed }) => [styles.barIconBtn, { opacity: pressed ? 0.65 : 1 }]}>
-        <AppText style={styles.barEmoji}>📅</AppText>
+        <Ionicons name="calendar-outline" size={17} color={colors.primary} />
       </Pressable>
       <Pressable
         accessibilityRole="link"
@@ -106,7 +107,7 @@ function ShortcutButtons({ variant }: { variant: 'bar' | 'row' }) {
           styles.barIconDivider,
           { borderLeftColor: colors.brandBorder, opacity: pressed ? 0.65 : 1 },
         ]}>
-        <AppText style={styles.barEmoji}>🔮</AppText>
+        <Ionicons name="sparkles-outline" size={17} color={colors.primary} />
       </Pressable>
     </View>
   );
@@ -117,7 +118,7 @@ function ShortcutButtons({ variant }: { variant: 'bar' | 'row' }) {
  * - Edge-to-edge `border-y` in `brand/30`, white/dark surface
  * - Left red badge with pulsing dot + `BREAKING`
  * - Center continuous right-to-left crawling ticker with headlines & brand dots
- * - Right icon-only 📅 Calendar and 🔮 Horoscope shortcut buttons
+ * - Right icon-only Calendar and Horoscope shortcut buttons
  * - Falls back to the 2 side-by-side shortcut buttons when no breaking story is active.
  */
 export function BreakingBar({ items }: { items: NewsListItem[] }) {
@@ -222,7 +223,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  rowEmoji: { fontSize: 18, lineHeight: 22 },
   rowBtnLabel: { fontWeight: '700', flexShrink: 1 },
   wrap: {
     flexDirection: 'row',
@@ -308,9 +308,5 @@ const styles = StyleSheet.create({
   },
   barIconDivider: {
     borderLeftWidth: 1,
-  },
-  barEmoji: {
-    fontSize: 16,
-    lineHeight: 20,
   },
 });

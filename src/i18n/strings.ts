@@ -128,6 +128,7 @@ const en = {
   roleSuperadmin: 'Superadmin',
   editionEnglish: 'English',
   editionNepali: 'नेपाली',
+  switchEdition: 'Switch to Nepali',
   // newsroom (reporters)
   tabNewsroom: 'Newsroom',
   myArticles: 'My articles',
@@ -368,6 +369,7 @@ const ne: Record<StringKey, string> = {
   roleSuperadmin: 'सुपरएडमिन',
   editionEnglish: 'English',
   editionNepali: 'नेपाली',
+  switchEdition: 'अंग्रेजीमा बदल्नुहोस्',
   tabNewsroom: 'न्यूजरूम',
   myArticles: 'मेरा समाचार',
   myArticlesEmpty: 'अहिलेसम्म केही छैन। पहिलो समाचार लेख्न "लेख्नुहोस्" थिच्नुहोस्।',
