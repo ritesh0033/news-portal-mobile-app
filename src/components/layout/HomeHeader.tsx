@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useIsFocused, usePathname, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
@@ -24,6 +24,7 @@ import {
 import { useEdition, usePreferencesStore } from '@/stores/preferences.store';
 import { radius, spacing, useTheme } from '@/theme';
 import { BrandGradientBar } from './BrandGradientBar';
+import { MoreContent } from './MoreContent';
 
 const LOGO_LIGHT = require('../../../assets/images/logo-national-press.png');
 const LOGO_DARK = require('../../../assets/images/logo-national-press-dark.png');
@@ -38,6 +39,8 @@ const LOGO_DARK = require('../../../assets/images/logo-national-press-dark.png')
 export function HomeHeader() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const pathname = usePathname();
+  const isFocused = useIsFocused();
   const t = useT();
   const edition = useEdition();
   const setEdition = usePreferencesStore((s) => s.setEdition);
@@ -48,13 +51,41 @@ export function HomeHeader() {
   const unreadCount = useUnreadNotificationsCount();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [now, setNow] = useState(() => new Date());
+  const reopenMoreRef = useRef(false);
+  const leftHomeRef = useRef(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!reopenMoreRef.current) return;
+    if (pathname !== '/' || !isFocused) {
+      leftHomeRef.current = true;
+      return;
+    }
+    if (leftHomeRef.current) {
+      reopenMoreRef.current = false;
+      leftHomeRef.current = false;
+      setMoreOpen(true);
+    }
+  }, [pathname, isFocused]);
+
+  const closeMore = () => {
+    reopenMoreRef.current = false;
+    leftHomeRef.current = false;
+    setMoreOpen(false);
+  };
+
+  const leaveFromMore = () => {
+    reopenMoreRef.current = true;
+    leftHomeRef.current = false;
+    setMoreOpen(false);
+  };
 
   const logoSource = dark
     ? (company?.logo_dark ?? company?.logo ?? LOGO_DARK)
@@ -154,7 +185,7 @@ export function HomeHeader() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('tabMore')}
-            onPress={() => router.push('/more')}
+            onPress={() => setMoreOpen(true)}
             hitSlop={6}
             style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.6 : 1 }]}>
             <Ionicons name="person-circle-outline" size={28} color={colors.textMuted} />
@@ -276,6 +307,32 @@ export function HomeHeader() {
           </View>
         </View>
       </Modal>
+
+      {/* More Slide-Over Drawer (same dimensions as the left navigation drawer) */}
+      <Modal visible={moreOpen} transparent animationType="fade" onRequestClose={closeMore}>
+        <View style={[styles.drawerOverlay, styles.drawerOverlayRight]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('closeMenu')}
+            style={[styles.drawerBackdrop, { backgroundColor: colors.overlay }]}
+            onPress={closeMore}
+          />
+          <View style={[styles.drawer, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+            <View style={[styles.drawerHeader, { borderBottomColor: colors.border }]}>
+              <AppText style={[styles.drawerTitle, { color: colors.textMuted }]}>{t('tabMore')}</AppText>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('closeMenu')}
+                onPress={closeMore}
+                style={styles.closeBtn}>
+                <Ionicons name="close" size={20} color={colors.textMuted} />
+              </Pressable>
+            </View>
+
+            <MoreContent onNavigate={leaveFromMore} onClose={closeMore} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -362,6 +419,7 @@ const styles = StyleSheet.create({
     lineHeight: 11,
   },
   drawerOverlay: { flex: 1, flexDirection: 'row' },
+  drawerOverlayRight: { justifyContent: 'flex-end' },
   drawerBackdrop: StyleSheet.absoluteFill,
   drawer: {
     width: '80%',
