@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -7,7 +6,7 @@ import type { NewsListItem } from '@/features/news/types';
 import { useT } from '@/i18n';
 import { pick } from '@/lib/format';
 import { useEdition } from '@/stores/preferences.store';
-import { radius, spacing, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 const CRAWL_SPEED_PX_PER_S = 55;
 
@@ -42,84 +41,10 @@ function PulsingDot() {
 }
 
 /**
- * Calendar + Horoscope shortcut buttons (`bar` on the breaking bar's right end, or `row`
- * fallback when there is no breaking story), matching `frontend/src/components/layout/ShortcutButtons.tsx`.
- */
-function ShortcutButtons({ variant }: { variant: 'bar' | 'row' }) {
-  const router = useRouter();
-  const t = useT();
-  const { colors } = useTheme();
-
-  if (variant === 'row') {
-    return (
-      <View style={styles.rowShortcuts}>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => router.push('/calendar')}
-          style={({ pressed }) => [
-            styles.rowBtn,
-            {
-              borderColor: colors.brandBorder,
-              backgroundColor: colors.brandSoft,
-              opacity: pressed ? 0.75 : 1,
-            },
-          ]}>
-          <Ionicons name="calendar-outline" size={18} color={colors.primary} />
-          <AppText variant="label" style={styles.rowBtnLabel} numberOfLines={1}>
-            {t('calendar')}
-          </AppText>
-        </Pressable>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => router.push('/rashifal')}
-          style={({ pressed }) => [
-            styles.rowBtn,
-            {
-              borderColor: colors.brandBorder,
-              backgroundColor: colors.brandSoft,
-              opacity: pressed ? 0.75 : 1,
-            },
-          ]}>
-          <Ionicons name="sparkles-outline" size={18} color={colors.primary} />
-          <AppText variant="label" style={styles.rowBtnLabel} numberOfLines={1}>
-            {t('horoscope')}
-          </AppText>
-        </Pressable>
-      </View>
-    );
-  }
-
-  return (
-    <View style={[styles.barShortcuts, { borderLeftColor: colors.brandBorder }]}>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={t('calendar')}
-        onPress={() => router.push('/calendar')}
-        style={({ pressed }) => [styles.barIconBtn, { opacity: pressed ? 0.65 : 1 }]}>
-        <Ionicons name="calendar-outline" size={17} color={colors.primary} />
-      </Pressable>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={t('horoscope')}
-        onPress={() => router.push('/rashifal')}
-        style={({ pressed }) => [
-          styles.barIconBtn,
-          styles.barIconDivider,
-          { borderLeftColor: colors.brandBorder, opacity: pressed ? 0.65 : 1 },
-        ]}>
-        <Ionicons name="sparkles-outline" size={17} color={colors.primary} />
-      </Pressable>
-    </View>
-  );
-}
-
-/**
  * Web-parity Breaking News Bar (`frontend/src/components/news/BreakingNewsBar.tsx` + `BreakingNewsTicker.tsx`):
  * - Edge-to-edge `border-y` in `brand/30`, white/dark surface
  * - Left red badge with pulsing dot + `BREAKING`
  * - Center continuous right-to-left crawling ticker with headlines & brand dots
- * - Right icon-only Calendar and Horoscope shortcut buttons
- * - Falls back to the 2 side-by-side shortcut buttons when no breaking story is active.
  */
 export function BreakingBar({ items }: { items: NewsListItem[] }) {
   const edition = useEdition();
@@ -146,13 +71,7 @@ export function BreakingBar({ items }: { items: NewsListItem[] }) {
     return () => loop.stop();
   }, [groupWidth, translateX, items, edition]);
 
-  if (items.length === 0) {
-    return (
-      <View style={styles.emptyWrap}>
-        <ShortcutButtons variant="row" />
-      </View>
-    );
-  }
+  if (items.length === 0) return null;
 
   const repeats = groupWidth > 0 && containerWidth > 0 ? Math.max(2, Math.ceil(containerWidth / groupWidth) + 1) : 2;
 
@@ -197,33 +116,11 @@ export function BreakingBar({ items }: { items: NewsListItem[] }) {
           </Animated.View>
         </ScrollView>
       </View>
-
-      <ShortcutButtons variant="bar" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  emptyWrap: {
-    paddingHorizontal: spacing.lg,
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  rowShortcuts: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  rowBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  rowBtnLabel: { fontWeight: '700', flexShrink: 1 },
   wrap: {
     flexDirection: 'row',
     alignItems: 'stretch',
@@ -295,18 +192,5 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-  },
-  barShortcuts: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    borderLeftWidth: 1,
-  },
-  barIconBtn: {
-    width: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  barIconDivider: {
-    borderLeftWidth: 1,
   },
 });
