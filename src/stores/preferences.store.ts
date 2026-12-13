@@ -29,26 +29,34 @@ interface PreferencesState {
 }
 
 const KEY = 'prefs.v1';
-type Persisted = Pick<PreferencesState, 'edition' | 'ward' | 'theme' | 'textScale' | 'onboardingDone'>;
+type Persisted = Pick<PreferencesState, 'edition' | 'ward' | 'theme' | 'textScale'>;
 
-const defaults: Persisted = { edition: null, ward: null, theme: 'system', textScale: 1, onboardingDone: false };
+const defaults: Persisted = { edition: null, ward: null, theme: 'system', textScale: 1 };
 
 /** Read synchronously at startup, so the first frame already has the right edition/theme. */
-const initial: Persisted = { ...defaults, ...(kv.getJSON<Partial<Persisted>>(KEY) ?? {}) };
+const saved = kv.getJSON<Partial<Persisted>>(KEY) ?? {};
+const initial: Persisted = {
+  edition: saved.edition ?? defaults.edition,
+  ward: saved.ward ?? defaults.ward,
+  theme: saved.theme ?? defaults.theme,
+  textScale: saved.textScale ?? defaults.textScale,
+};
 
 export const usePreferencesStore = create<PreferencesState>()((set, get) => {
   const persist = (patch: Partial<Persisted>) => {
     set(patch);
-    const { edition, ward, theme, textScale, onboardingDone } = get();
-    kv.setJSON(KEY, { edition, ward, theme, textScale, onboardingDone });
+    const { edition, ward, theme, textScale } = get();
+    kv.setJSON(KEY, { edition, ward, theme, textScale });
   };
   return {
     ...initial,
+    // Reset on every app launch so the language selection screen opens before the homepage.
+    onboardingDone: false,
     setEdition: (edition) => persist({ edition }),
     setWard: (ward) => persist({ ward }),
     setTheme: (theme) => persist({ theme }),
     setTextScale: (textScale) => persist({ textScale: Math.min(1.4, Math.max(0.9, textScale)) }),
-    completeOnboarding: () => persist({ onboardingDone: true }),
+    completeOnboarding: () => set({ onboardingDone: true }),
   };
 });
 
