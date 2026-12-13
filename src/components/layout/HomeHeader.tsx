@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
 import { useCapabilities, useLogout, useMe } from '@/features/accounts/hooks';
 import { useCompanyDetails } from '@/features/feedback/hooks';
 import { useReaderPlace } from '@/features/locations/hooks';
@@ -68,7 +69,6 @@ export function HomeHeader() {
   const tempText = place?.weather ? temperatureLabel(place.weather.temperatureC, edition) : null;
 
   const targetEdition = edition === 'en' ? 'ne' : 'en';
-  const toggleLabel = targetEdition === 'ne' ? 'नेपाली' : 'English';
 
   const visibleCategories = orderBySections(categories ?? []).filter((c) => c.show_in_menu);
 
@@ -141,18 +141,8 @@ export function HomeHeader() {
           </View>
         </View>
 
-        {/* Right group: Language toggle + Log in / Account */}
+        {/* Right group: Log in / Account */}
         <View style={styles.rightGroup}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setEdition(targetEdition)}
-            style={({ pressed }) => [
-              styles.pill,
-              { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-            ]}>
-            <AppText style={[styles.pillText, { color: colors.textMuted }]}>{toggleLabel}</AppText>
-          </Pressable>
-
           {signedIn ? (
             <Pressable
               accessibilityRole="button"
@@ -254,7 +244,7 @@ export function HomeHeader() {
                     router.push('/calendar');
                   }}
                   style={styles.drawerItem}>
-                  <AppText style={styles.drawerEmoji}>📅</AppText>
+                  <Ionicons name="calendar-outline" size={17} color={colors.primary} />
                   <AppText style={styles.drawerItemText}>{t('calendar')}</AppText>
                 </Pressable>
                 <Pressable
@@ -263,7 +253,7 @@ export function HomeHeader() {
                     router.push('/rashifal');
                   }}
                   style={[styles.drawerItem, styles.drawerItemBorder, { borderTopColor: colors.border }]}>
-                  <AppText style={styles.drawerEmoji}>🔮</AppText>
+                  <Ionicons name="sparkles-outline" size={17} color={colors.primary} />
                   <AppText style={styles.drawerItemText}>{t('horoscope')}</AppText>
                 </Pressable>
                 <Pressable
@@ -284,6 +274,16 @@ export function HomeHeader() {
                   <AppText style={styles.drawerEmoji}>📷</AppText>
                   <AppText style={styles.drawerItemText}>{t('photoOfTheDay')}</AppText>
                 </Pressable>
+              </View>
+
+              <View style={[styles.drawerDivider, styles.drawerFooter, { borderTopColor: colors.border }]}>
+                <Button
+                  title={t('switchEdition')}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    setEdition(targetEdition);
+                  }}
+                />
               </View>
             </ScrollView>
           </View>
@@ -494,6 +494,7 @@ const styles = StyleSheet.create({
   drawerItemText: { fontSize: 14, fontWeight: '600', lineHeight: 20 },
   dot: { width: 6, height: 6, borderRadius: 3, opacity: 0.5 },
   drawerDivider: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1 },
+  drawerFooter: { paddingTop: spacing.md },
   drawerEmoji: { fontSize: 15, lineHeight: 20 },
   accountOverlay: { flex: 1 },
   accountMenu: {

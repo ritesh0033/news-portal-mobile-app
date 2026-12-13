@@ -87,6 +87,20 @@ export function nepalTodayIso(now: Date = new Date()): string {
 }
 
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_LONG_EN = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 /** "5 Oct 2026, 4:45 PM" in Nepal time (AD calendar; Devanagari digits on the Nepali edition). */
 export function formatDateTime(iso: string | null | undefined, edition: Edition): string {
@@ -133,6 +147,7 @@ export function temperatureLabel(temperatureC: number, edition: Edition): string
 }
 
 const WEEKDAYS_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_LONG_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const NEPALI_WEEKDAYS = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];
 
 /** Today's BS date in Nepal time (UTC+05:45), using nepali-datetime. */
@@ -153,6 +168,54 @@ export function formatBsDate(date: NepaliDate, edition: Edition = 'ne'): string 
 /** Nepali weekday name for a JS weekday index (0 = Sunday). */
 export function nepaliWeekday(weekday: number): string {
   return NEPALI_WEEKDAYS[weekday] ?? '';
+}
+
+/** English weekday name for a JS weekday index (0 = Sunday). */
+export function englishWeekday(weekday: number): string {
+  return WEEKDAYS_LONG_EN[weekday] ?? '';
+}
+
+/** Nepal-local Gregorian date parts (`month` is 0-based). */
+export function nepalAdParts(now: Date = new Date()): {
+  year: number;
+  month: number;
+  day: number;
+  weekday: number;
+  iso: string;
+} {
+  const shifted = new Date(now.getTime() + NEPAL_OFFSET_MS);
+  const year = shifted.getUTCFullYear();
+  const month = shifted.getUTCMonth();
+  const day = shifted.getUTCDate();
+  return {
+    year,
+    month,
+    day,
+    weekday: shifted.getUTCDay(),
+    iso: `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+  };
+}
+
+/** Long-form AD date in Nepal time, e.g. "December 13, 2026". */
+export function formatAdDate(now: Date = new Date()): string {
+  const p = nepalAdParts(now);
+  return `${MONTHS_LONG_EN[p.month]} ${p.day}, ${p.year}`;
+}
+
+/** AD month title for calendar headers, e.g. "December 2026". */
+export function formatAdMonthTitle(year: number, monthIndex: number): string {
+  return `${MONTHS_LONG_EN[monthIndex] ?? ''} ${year}`;
+}
+
+/** Formats an ISO `YYYY-MM-DD` AD date as "Dec 13, 2026". */
+export function formatAdIsoDate(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) return isoDate;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const monthName = MONTHS_EN[month];
+  return monthName ? `${monthName} ${day}, ${year}` : isoDate;
 }
 
 /** Compact AD date for the mobile masthead header, e.g. "Thu, Dec 11". */

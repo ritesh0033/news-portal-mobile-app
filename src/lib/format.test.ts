@@ -1,9 +1,14 @@
 import {
   compactNumber,
+  englishWeekday,
+  formatAdDate,
+  formatAdIsoDate,
+  formatAdMonthTitle,
   formatDateTime,
   formatDuration,
   formatHeaderAdDate,
   formatHeaderClock,
+  nepalAdParts,
   nepalTodayIso,
   pick,
   relativeTime,
@@ -91,5 +96,20 @@ describe('header and media formatting', () => {
     expect(formatDuration(null, 'ne')).toBe('लाइभ');
     expect(formatDuration(750, 'en')).toBe('12:30');
     expect(formatDuration(3725, 'ne')).toBe('१:०२:०५');
+  });
+
+  it('formats AD calendar dates in Nepal time', () => {
+    const sample = new Date('2026-10-05T11:00:00Z'); // Mon, Oct 5, 2026 NPT
+    expect(nepalAdParts(sample)).toEqual({
+      year: 2026,
+      month: 9,
+      day: 5,
+      weekday: 1,
+      iso: '2026-10-05',
+    });
+    expect(formatAdDate(sample)).toBe('October 5, 2026');
+    expect(englishWeekday(1)).toBe('Monday');
+    expect(formatAdMonthTitle(2026, 11)).toBe('December 2026');
+    expect(formatAdIsoDate('2026-12-13')).toBe('Dec 13, 2026');
   });
 });
