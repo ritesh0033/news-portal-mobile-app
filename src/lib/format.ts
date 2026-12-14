@@ -207,6 +207,37 @@ export function formatAdMonthTitle(year: number, monthIndex: number): string {
   return `${MONTHS_LONG_EN[monthIndex] ?? ''} ${year}`;
 }
 
+/** Parses a strict `YYYY-MM-DD` AD date into a validated `YYYY-MM-DD` string, or null. */
+export function parseIsoDate(isoDate: string): string | null {
+  const trimmed = isoDate.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return trimmed;
+}
+
+/** An AD `YYYY-MM-DD` date as a NepaliDate, or null if invalid or outside BS range. */
+export function bsFromIsoDate(isoDate: string): NepaliDate | null {
+  const valid = parseIsoDate(isoDate);
+  if (!valid) return null;
+  const [year, month, day] = valid.split('-').map(Number);
+  try {
+    return NepaliDate.fromEnglishDate(year, month - 1, day);
+  } catch {
+    return null;
+  }
+}
+
 /** Formats an ISO `YYYY-MM-DD` AD date as "Dec 13, 2026". */
 export function formatAdIsoDate(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
@@ -216,6 +247,15 @@ export function formatAdIsoDate(isoDate: string): string {
   const day = Number(match[3]);
   const monthName = MONTHS_EN[month];
   return monthName ? `${monthName} ${day}, ${year}` : isoDate;
+}
+
+/** A calendar-pinned AD `YYYY-MM-DD` date in the active edition (BS in Nepali, AD in English). */
+export function formatPinnedDate(isoDate: string, edition: Edition): string {
+  if (edition === 'ne') {
+    const bs = bsFromIsoDate(isoDate);
+    if (bs) return formatBsDate(bs, 'ne');
+  }
+  return formatAdIsoDate(isoDate);
 }
 
 /** Compact AD date for the mobile masthead header, e.g. "Thu, Dec 11". */

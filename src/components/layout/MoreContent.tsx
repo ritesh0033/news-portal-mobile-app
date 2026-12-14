@@ -97,6 +97,7 @@ export function MoreContent({
       </View>
       <View style={styles.group}>
         <ListRow icon="chatbox-ellipses-outline" title={t('sendFeedback')} onPress={() => go('/feedback')} />
+        <ListRow icon="create-outline" title={t('notes')} onPress={() => go('/me/notes/index')} />
         <ListRow icon="settings-outline" title={t('settings')} onPress={() => go('/settings')} />
         {signedIn ? (
           <ListRow
