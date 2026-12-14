@@ -7,6 +7,7 @@ const en = {
   appName: 'Nepali Awaz',
   // tabs
   tabHome: 'Home',
+  tabNews: 'News',
   tabCategories: 'Sections',
   tabSearch: 'Search',
   tabMore: 'More',
@@ -306,6 +307,7 @@ export type StringKey = keyof typeof en;
 const ne: Record<StringKey, string> = {
   appName: 'नेपाली आवाज',
   tabHome: 'गृहपृष्ठ',
+  tabNews: 'समाचार',
   tabCategories: 'विधा',
   tabSearch: 'खोज',
   tabMore: 'थप',
