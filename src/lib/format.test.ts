@@ -1,4 +1,5 @@
 import {
+  bsFromIsoDate,
   compactNumber,
   englishWeekday,
   formatAdDate,
@@ -8,8 +9,10 @@ import {
   formatDuration,
   formatHeaderAdDate,
   formatHeaderClock,
+  formatPinnedDate,
   nepalAdParts,
   nepalTodayIso,
+  parseIsoDate,
   pick,
   relativeTime,
   temperatureLabel,
@@ -111,5 +114,14 @@ describe('header and media formatting', () => {
     expect(englishWeekday(1)).toBe('Monday');
     expect(formatAdMonthTitle(2026, 11)).toBe('December 2026');
     expect(formatAdIsoDate('2026-12-13')).toBe('Dec 13, 2026');
+  });
+
+  it('validates and formats pinned note dates in both editions', () => {
+    expect(parseIsoDate('2026-12-14')).toBe('2026-12-14');
+    expect(parseIsoDate('2026-02-30')).toBeNull();
+    expect(parseIsoDate('not-a-date')).toBeNull();
+    expect(bsFromIsoDate('2026-12-14')).not.toBeNull();
+    expect(formatPinnedDate('2026-12-14', 'en')).toBe('Dec 14, 2026');
+    expect(formatPinnedDate('2026-12-14', 'ne')).toContain('२०८३');
   });
 });
