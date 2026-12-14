@@ -1,48 +1,30 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, Tabs } from 'expo-router';
-import type { ColorValue } from 'react-native';
-import { useCapabilities } from '@/features/accounts/hooks';
+import { BottomTabBar } from '@/components/layout/BottomTabBar';
 import { useT } from '@/i18n';
 import { usePreferencesStore } from '@/stores/preferences.store';
 import { useTheme } from '@/theme';
-
-type IconName = keyof typeof Ionicons.glyphMap;
-
-function icon(name: IconName, focusedName: IconName) {
-  return function TabIcon({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) {
-    return <Ionicons name={focused ? focusedName : name} size={size} color={typeof color === 'string' ? color : undefined} />;
-  };
-}
 
 export default function TabsLayout() {
   const t = useT();
   const { colors } = useTheme();
   const onboardingDone = usePreferencesStore((s) => s.onboardingDone);
-  const { canWrite } = useCapabilities();
 
   if (!onboardingDone) return <Redirect href="/(onboarding)/edition" />;
 
   return (
     <Tabs
+      tabBar={(props) => <BottomTabBar {...props} />}
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textFaint,
         headerTitleStyle: { fontWeight: '700' },
       }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: t('tabHome'),
-          headerShown: false,
-          tabBarIcon: icon('home-outline', 'home'),
-        }}
-      />
-      <Tabs.Screen name="search" options={{ title: t('tabSearch'), tabBarIcon: icon('search-outline', 'search') }} />
-      {/* Reporters and the superadmin only; readers never see the tab (the server still checks every call). */}
-      <Tabs.Screen
-        name="newsroom"
-        options={{ title: t('tabNewsroom'), href: canWrite ? undefined : null, tabBarIcon: icon('create-outline', 'create') }}
-      />
+      <Tabs.Screen name="categories" options={{ title: t('tabNews') }} />
+      <Tabs.Screen name="index" options={{ title: t('tabHome'), headerShown: false }} />
+      <Tabs.Screen name="calendar" options={{ title: t('calendar') }} />
+      {/* Hidden from the bottom bar; still reachable from the header search box and More drawer. */}
+      <Tabs.Screen name="search" options={{ title: t('tabSearch'), href: null }} />
+      <Tabs.Screen name="newsroom" options={{ title: t('tabNewsroom'), href: null }} />
     </Tabs>
   );
 }

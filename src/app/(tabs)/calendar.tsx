@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import NepaliDate from 'nepali-datetime';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -45,7 +44,7 @@ function toIsoDate(year: number, monthIndex: number, day: number): string {
   return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-export default function CalendarScreen() {
+export default function CalendarTabScreen() {
   const t = useT();
   const edition = useEdition();
   const { colors } = useTheme();
@@ -116,8 +115,6 @@ export default function CalendarScreen() {
 
   return (
     <ScrollView contentContainerStyle={[styles.scroll, { backgroundColor: colors.background }]}>
-      <Stack.Screen options={{ title: t('calendar') }} />
-
       {/* Today summary card */}
       <View style={[styles.todayCard, { borderColor: colors.brandBorder, backgroundColor: colors.brandSoft }]}>
         <AppText variant="caption" style={[styles.todayKicker, { color: colors.brand }]}>

@@ -74,6 +74,7 @@ export function MoreContent({
       <AccountCard onBeforeNavigate={onNavigate ?? onClose} />
       {caps.canWrite ? (
         <View style={styles.group}>
+          <ListRow icon="create-outline" title={t('tabNewsroom')} onPress={() => go('/(tabs)/newsroom')} />
           {caps.canReview ? (
             <ListRow icon="checkmark-done-outline" title={t('reviewQueue')} onPress={() => go('/newsroom/review')} />
           ) : null}
