@@ -3,6 +3,7 @@ import {
   isCurrentEditorial,
   orderBySections,
   rankByViews,
+  selectRelatedNews,
   sortByLatest,
   sortCategoriesByPriority,
   stripEditorialPrefix,
@@ -96,5 +97,15 @@ describe('news client ranking', () => {
     const now = Date.parse('2026-12-11T12:00:00Z');
     expect(isCurrentEditorial({ published_at: new Date(now - EDITORIAL_LIFETIME_MS + 1000).toISOString() }, now)).toBe(true);
     expect(isCurrentEditorial({ published_at: new Date(now - EDITORIAL_LIFETIME_MS - 1000).toISOString() }, now)).toBe(false);
+  });
+
+  it('selects latest related stories while excluding current slug', () => {
+    const items = [
+      makeArticle({ id: 1, slug: 'current', published_at: '2026-12-12T10:00:00Z' }),
+      makeArticle({ id: 2, slug: 'older', published_at: '2026-12-09T10:00:00Z' }),
+      makeArticle({ id: 3, slug: 'newest', published_at: '2026-12-11T10:00:00Z' }),
+      makeArticle({ id: 4, slug: 'middle', published_at: '2026-12-10T10:00:00Z' }),
+    ];
+    expect(selectRelatedNews(items, 'current', 2).map((i) => i.slug)).toEqual(['newest', 'middle']);
   });
 });

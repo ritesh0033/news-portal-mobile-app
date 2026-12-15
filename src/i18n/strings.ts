@@ -77,6 +77,7 @@ const en = {
   articleNotFound: 'This story is no longer available.',
   headlineOnly: 'Details to follow.',
   tags: 'Tags',
+  relatedNews: 'Related News',
   textSize: 'Text size',
   textSizePreview: 'Stories and headlines will appear at this text size across the app.',
   // categories / search
@@ -477,6 +478,7 @@ const ne: Record<StringKey, string> = {
   articleNotFound: 'यो समाचार अब उपलब्ध छैन।',
   headlineOnly: 'विस्तृत विवरण आउँदैछ।',
   tags: 'ट्याग',
+  relatedNews: 'सम्बन्धित समाचार',
   textSize: 'अक्षरको आकार',
   textSizePreview: 'एपभरि समाचार र शीर्षकहरू यही अक्षरको आकारमा देखिनेछन्।',
   allSections: 'सबै विधा',

@@ -65,3 +65,8 @@ export function isCurrentEditorial(article: Pick<NewsListItem, 'published_at'>, 
   if (!article.published_at) return false;
   return now - new Date(article.published_at).getTime() <= EDITORIAL_LIFETIME_MS;
 }
+
+/** Excludes the active article and returns the latest `limit` related stories from the same category. */
+export function selectRelatedNews(items: NewsListItem[], currentSlug: string, limit = 4): NewsListItem[] {
+  return sortByLatest(items.filter((item) => item.slug !== currentSlug)).slice(0, limit);
+}
