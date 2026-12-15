@@ -7,13 +7,15 @@ import { apiErrorMessage, isNotFound } from '@/api/errors';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { ArticleBody } from '@/components/news/ArticleBody';
 import { authorName } from '@/components/news/byline';
+import { RelatedNewsSection } from '@/components/news/RelatedNewsSection';
 import { ScopeBadge } from '@/components/news/ScopeBadge';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { env } from '@/config/env';
-import { recordRead, useArticle, useCachedSummary, useIsSaved, useToggleSaved } from '@/features/news/hooks';
+import { recordRead, useArticle, useCachedSummary, useCategoryFeed, useIsSaved, useToggleSaved } from '@/features/news/hooks';
+import { selectRelatedNews } from '@/features/news/ranking';
 import { useT } from '@/i18n';
 import { articleWebUrl } from '@/lib/article';
 import { compactNumber, formatDateTime, pick } from '@/lib/format';
@@ -43,6 +45,8 @@ export default function ArticleScreen() {
   const saved = useIsSaved(slug);
   const toggleSaved = useToggleSaved();
   const data = article.data;
+  const relatedFeed = useCategoryFeed(data?.category.id, 8);
+  const related = data ? selectRelatedNews(relatedFeed.data ?? [], data.slug, 4) : [];
 
   useEffect(() => {
     if (data) recordRead(edition, data);
@@ -175,6 +179,8 @@ export default function ArticleScreen() {
         </View>
 
         <AdSlot slot="article_bottom" />
+
+        <RelatedNewsSection items={related} />
       </ScrollView>
     </>
   );
