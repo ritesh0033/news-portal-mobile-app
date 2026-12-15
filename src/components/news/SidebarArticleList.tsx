@@ -12,7 +12,7 @@ import { authorName } from './byline';
  * Shared centered card layout for the Editorial, Blog and Opinion sections,
  * matching `frontend/src/components/news/SidebarArticleList.tsx`:
  * circular author avatar (64px) → bold 2-line headline → 2-line subheading →
- * author name with 2px brand-red bottom underline → relative time.
+ * author name → relative time.
  */
 export function SidebarArticleList({ articles }: { articles: NewsListItem[] }) {
   const edition = useEdition();
@@ -61,9 +61,7 @@ export function SidebarArticleList({ articles }: { articles: NewsListItem[] }) {
               </AppText>
             ) : null}
 
-            <View style={[styles.authorUnderline, { borderBottomColor: colors.brand }]}>
-              <AppText style={styles.authorName}>{writer}</AppText>
-            </View>
+            <AppText style={styles.authorName}>{writer}</AppText>
 
             <AppText style={[styles.time, { color: colors.textMuted }]}>
               {relativeTime(article.published_at, edition)}
@@ -108,12 +106,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
   },
-  authorUnderline: {
-    marginTop: spacing.sm,
-    borderBottomWidth: 2,
-    paddingBottom: 2,
-  },
   authorName: {
+    marginTop: spacing.sm,
     fontSize: 13,
     fontWeight: '600',
     lineHeight: 17,
