@@ -20,8 +20,10 @@ export default function TabsLayout() {
         headerTitleStyle: { fontWeight: '700' },
       }}>
       <Tabs.Screen name="categories" options={{ title: t('tabNews') }} />
+      <Tabs.Screen name="radio" options={{ title: t('tabRadio') }} />
       <Tabs.Screen name="index" options={{ title: t('tabHome'), headerShown: false }} />
       <Tabs.Screen name="calendar" options={{ title: t('calendar') }} />
+      <Tabs.Screen name="more" options={{ title: t('tabMore') }} />
       {/* Hidden from the bottom bar; still reachable from the header search box and More drawer. */}
       <Tabs.Screen name="search" options={{ title: t('tabSearch'), href: null }} />
       <Tabs.Screen name="newsroom" options={{ title: t('tabNewsroom'), href: null }} />

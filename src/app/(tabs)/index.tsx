@@ -14,6 +14,7 @@ import { CategoryRow } from '@/components/news/CategoryRow';
 import { EditorialSection } from '@/components/news/EditorialSection';
 import { NewsAutoSlider } from '@/components/news/NewsAutoSlider';
 import { OpinionSection } from '@/components/news/OpinionSection';
+import { ServicesSection } from '@/components/services/ServicesSection';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { FeedSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
@@ -119,6 +120,8 @@ export default function HomeScreen() {
           <EditorialSection variant="banner" />
           <BannerCarousel items={banner.data ?? []} />
         </View>
+
+        <ServicesSection />
 
         <AdSlot slot="home_top" />
 

@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useT } from '@/i18n';
-import { radius, spacing, useTheme } from '@/theme';
+import { fontSize, radius, spacing, useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
@@ -21,14 +21,30 @@ interface Props<T> {
   value: T | null;
   onChange: (value: T) => void;
   error?: string | null;
+  searchable?: boolean;
+  searchPlaceholder?: string;
 }
 
 /** A form field that opens a full-screen list to pick one value from. */
-export function SelectSheet<T extends string | number>({ label, placeholder, options, value, onChange, error }: Props<T>) {
+export function SelectSheet<T extends string | number>({
+  label,
+  placeholder,
+  options,
+  value,
+  onChange,
+  error,
+  searchable = false,
+  searchPlaceholder,
+}: Props<T>) {
   const t = useT();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const selected = options.find((o) => o.value === value);
+  const filtered =
+    searchable && query.trim()
+      ? options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase()))
+      : options;
 
   return (
     <View style={styles.wrap}>
@@ -54,16 +70,35 @@ export function SelectSheet<T extends string | number>({ label, placeholder, opt
         <SafeAreaView style={[styles.sheet, { backgroundColor: colors.background }]}>
           <View style={styles.header}>
             <AppText variant="subheading">{label}</AppText>
-            <Button title={t('cancel')} variant="ghost" onPress={() => setOpen(false)} />
+            <Button
+              title={t('cancel')}
+              variant="ghost"
+              onPress={() => {
+                setQuery('');
+                setOpen(false);
+              }}
+            />
           </View>
+          {searchable ? (
+            <View style={styles.searchWrap}>
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder={searchPlaceholder ?? placeholder}
+                placeholderTextColor={colors.textFaint}
+                style={[styles.searchInput, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
+              />
+            </View>
+          ) : null}
           <FlatList
-            data={options}
+            data={filtered}
             keyExtractor={(o) => String(o.value)}
             renderItem={({ item }) => (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
                   onChange(item.value);
+                  setQuery('');
                   setOpen(false);
                 }}
                 style={[styles.option, { borderColor: colors.border }, item.nested && styles.nested]}>
@@ -92,6 +127,14 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   sheet: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: spacing.lg },
+  searchWrap: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  searchInput: {
+    minHeight: 44,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    fontSize: fontSize.md,
+  },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
