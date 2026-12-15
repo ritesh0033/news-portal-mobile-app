@@ -197,6 +197,8 @@ envelope; accepts the same bearer token (verified against the live `/me/`).
 | Nominatim `nominatim.openstreetmap.org/reverse` | Fallback geocoder, Nepali place name | Needs a User-Agent identifying the app (generic name, no personal data); ≤ 1 req/s; cache 24 h |
 | Google Sign-In SDK | ID token | |
 | Expo push service | Token issue (device side) | Sending is server-side |
+| NRB Forex API `www.nrb.org.np/api/forex/v1/rates` | Daily foreign exchange & currency calculator | Keyless public JSON; latest snapshot cached in kv-store |
+| FENEGOSIDA API `api.fenegosida.org/api/website/v1/Dashboard/today` | Daily gold & silver rates & bullion calculator | Keyless public JSON; latest snapshot cached in kv-store |
 
 The web's `/web-api/today` (BS date + panchang + weather + place) is a Next.js route, not
 Django. The app computes BS date locally with `nepali-datetime` and gets tithi/event from

@@ -49,13 +49,15 @@ function AccountCard({ onBeforeNavigate }: { onBeforeNavigate?: () => void }) {
   );
 }
 
-/** Shared body for the More drawer in `HomeHeader` and the `/more` stack route. */
+/** Shared body for the More drawer in `HomeHeader`, `/more`, and the bottom More tab. */
 export function MoreContent({
   onNavigate,
   onClose,
+  showServices = false,
 }: {
   onNavigate?: () => void;
   onClose?: () => void;
+  showServices?: boolean;
 }) {
   const t = useT();
   const edition = useEdition();
@@ -89,6 +91,15 @@ export function MoreContent({
         <ListRow icon="time-outline" title={t('history')} onPress={() => go('/me/history')} />
         <ListRow icon="moon-outline" title={t('rashifal')} onPress={() => go('/rashifal')} />
       </View>
+      {showServices ? (
+        <View style={styles.group}>
+          <ListRow icon="cash-outline" title={t('serviceForex')} onPress={() => go('/forex')} />
+          <ListRow icon="diamond-outline" title={t('serviceGold')} onPress={() => go('/gold-silver')} />
+          <ListRow icon="swap-horizontal-outline" title={t('dateConverter')} onPress={() => go('/date-converter')} />
+          <ListRow icon="receipt-outline" title={t('vatCalculator')} onPress={() => go('/vat-calculator')} />
+          <ListRow icon="calculator-outline" title={t('emiCalculator')} onPress={() => go('/emi-calculator')} />
+        </View>
+      ) : null}
       <View style={styles.group}>
         <ListRow icon="information-circle-outline" title={t('about')} onPress={() => go('/about')} />
         <ListRow icon="shield-checkmark-outline" title={t('privacyPolicy')} onPress={() => go('/privacy')} />

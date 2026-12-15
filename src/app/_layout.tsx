@@ -88,6 +88,11 @@ export default function RootLayout() {
                 <Stack.Screen name="me/history" options={{ title: '' }} />
                 <Stack.Screen name="more" options={{ title: '' }} />
                 <Stack.Screen name="settings" options={{ title: '' }} />
+                <Stack.Screen name="forex" options={{ title: '' }} />
+                <Stack.Screen name="gold-silver" options={{ title: '' }} />
+                <Stack.Screen name="date-converter" options={{ title: '' }} />
+                <Stack.Screen name="vat-calculator" options={{ title: '' }} />
+                <Stack.Screen name="emi-calculator" options={{ title: '' }} />
               </Stack>
               </AppGate>
             </NavigationTheme>

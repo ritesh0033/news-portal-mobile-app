@@ -89,6 +89,8 @@ const styles = StyleSheet.create({
   },
   name: {
     marginTop: spacing.sm,
+
+    
     fontWeight: '700',
     textAlign: 'center',
   },

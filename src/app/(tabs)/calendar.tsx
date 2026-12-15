@@ -1,7 +1,9 @@
+import { useRouter } from 'expo-router';
 import NepaliDate from 'nepali-datetime';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
 import { useCalendarDay, useCalendarDays } from '@/features/calendar/hooks';
 import { useT } from '@/i18n';
 import {
@@ -46,6 +48,7 @@ function toIsoDate(year: number, monthIndex: number, day: number): string {
 
 export default function CalendarTabScreen() {
   const t = useT();
+  const router = useRouter();
   const edition = useEdition();
   const { colors } = useTheme();
   const isNepali = edition === 'ne';
@@ -132,6 +135,13 @@ export default function CalendarTabScreen() {
           </AppText>
         ) : null}
       </View>
+
+      <Button
+        title={`${t('dateConverter')} (${t('serviceDateConverterSub')})`}
+        icon="swap-horizontal-outline"
+        variant="secondary"
+        onPress={() => router.push('/date-converter')}
+      />
 
       {/* Month header */}
       <View style={styles.monthBar}>
