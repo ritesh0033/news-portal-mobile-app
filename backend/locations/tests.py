@@ -55,3 +55,15 @@ class LocationTreeTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json()['data']['version'], 'old')
         bg.assert_called_once()
+
+    def test_stale_etag_not_modified_still_triggers_refresh_without_loading_data(self):
+        LocationTreeSnapshot.objects.create(
+            pk=1, data={k: [] for k in services.FIELDS}, etag='old', fetched_at=timezone.now() - timedelta(days=2)
+        )
+        with mock.patch.object(services, 'refresh_in_background') as bg, mock.patch.object(
+            services, 'get_snapshot'
+        ) as get_snap:
+            res = self.client.get('/api/v1/locations/tree/', HTTP_IF_NONE_MATCH='"old"')
+        self.assertEqual(res.status_code, 304)
+        bg.assert_called_once()
+        get_snap.assert_not_called()

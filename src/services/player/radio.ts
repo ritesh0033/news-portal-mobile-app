@@ -1,5 +1,6 @@
 import { requireOptionalNativeModule } from 'expo';
 import type { AudioPlayer, AudioStatus } from 'expo-audio';
+import { Platform } from 'react-native';
 import { CHANDRASURYA_RADIO, type RadioStation, usePlayerStore } from '@/stores/player.store';
 
 export const RADIO_NATIVE_MISSING_ERROR = 'RADIO_NATIVE_MODULE_MISSING';
@@ -13,8 +14,9 @@ let audioModeReady = false;
 
 function getExpoAudio(): ExpoAudioModule | null {
   if (cachedExpoAudio) return cachedExpoAudio;
-  // Check native registry first so Metro never evaluates expo-audio when missing from the binary.
-  if (!requireOptionalNativeModule('ExpoAudio')) {
+  // On native, check the registry first so Metro never evaluates expo-audio when missing from the binary.
+  // On web, requireOptionalNativeModule returns null because expo-audio uses its built-in HTML5 web module.
+  if (Platform.OS !== 'web' && !requireOptionalNativeModule('ExpoAudio')) {
     return null;
   }
   try {

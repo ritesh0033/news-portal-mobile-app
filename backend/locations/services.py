@@ -50,8 +50,12 @@ def refresh() -> LocationTreeSnapshot:
     return snapshot
 
 
+def is_stale_at(fetched_at) -> bool:
+    return timezone.now() - fetched_at > timedelta(hours=settings.LOCATION_TREE_MAX_AGE_HOURS)
+
+
 def is_stale(snapshot: LocationTreeSnapshot) -> bool:
-    return timezone.now() - snapshot.fetched_at > timedelta(hours=settings.LOCATION_TREE_MAX_AGE_HOURS)
+    return is_stale_at(snapshot.fetched_at)
 
 
 def refresh_in_background() -> None:
@@ -69,6 +73,19 @@ def refresh_in_background() -> None:
             close_old_connections()
 
     threading.Thread(target=run, daemon=True).start()
+
+
+def check_not_modified(if_none_match: str) -> str | None:
+    """Return the quoted ETag if `if_none_match` matches without loading the JSON tree."""
+    row = LocationTreeSnapshot.objects.filter(pk=1).values('etag', 'fetched_at').first()
+    if row is None:
+        return None
+    etag = f'"{row["etag"]}"'
+    if if_none_match != etag:
+        return None
+    if is_stale_at(row['fetched_at']):
+        refresh_in_background()
+    return etag
 
 
 def get_snapshot() -> LocationTreeSnapshot:

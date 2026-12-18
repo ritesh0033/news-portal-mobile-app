@@ -16,13 +16,19 @@ class LocationTreeView(APIView):
     permission_classes = []
 
     def get(self, request):
+        if_none_match = request.headers.get('If-None-Match')
+        if if_none_match:
+            matched_etag = services.check_not_modified(if_none_match)
+            if matched_etag is not None:
+                return HttpResponseNotModified(headers={'ETag': matched_etag})
+
         try:
             snapshot = services.get_snapshot()
         except upstream.UpstreamError as exc:
             raise ServiceUnavailable('Location data is temporarily unavailable.') from exc
 
         etag = f'"{snapshot.etag}"'
-        if request.headers.get('If-None-Match') == etag:
+        if if_none_match == etag:
             return HttpResponseNotModified(headers={'ETag': etag})
 
         res = Response({**snapshot.data, 'version': snapshot.etag, 'fetched_at': snapshot.fetched_at})
