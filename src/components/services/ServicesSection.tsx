@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { useT } from '@/i18n';
-import { playRadio } from '@/services/player/radio';
+import { toggleRadio } from '@/services/player/radio';
 import { CHANDRASURYA_RADIO, usePlayerStore } from '@/stores/player.store';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -72,7 +72,6 @@ function ServiceCard({ item }: { item: ServiceTile }) {
  */
 export function ServicesSection() {
   const t = useT();
-  const router = useRouter();
   const { dark, colors } = useTheme();
   const activeStationId = usePlayerStore((s) => s.station?.id);
   const radioStatus = usePlayerStore((s) => s.status);
@@ -135,10 +134,7 @@ export function ServicesSection() {
       active: isChandrasuryaActive,
       loading: isChandrasuryaLoading,
       onPress: () => {
-        if (!isChandrasuryaActive) {
-          void playRadio(CHANDRASURYA_RADIO);
-        }
-        router.push('/(tabs)/radio');
+        void toggleRadio(CHANDRASURYA_RADIO);
       },
     },
   ];
