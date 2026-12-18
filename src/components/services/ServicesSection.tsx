@@ -72,7 +72,6 @@ function ServiceCard({ item }: { item: ServiceTile }) {
  */
 export function ServicesSection() {
   const t = useT();
-  const router = useRouter();
   const { dark, colors } = useTheme();
   const activeStationId = usePlayerStore((s) => s.station?.id);
   const radioStatus = usePlayerStore((s) => s.status);
