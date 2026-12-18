@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { useAppNotice } from '@/features/appconfig/hooks';
 import { useT } from '@/i18n';
+import { openSafeUrl, safeHttpUrl } from '@/lib/url';
 import { spacing, useTheme } from '@/theme';
 
 /** Replaces the whole app with an "Update required" screen when the installed version is
@@ -30,8 +31,8 @@ function UpdateRequired({ url }: { url: string | null }) {
         <AppText tone="muted" style={styles.center}>
           {t('updateRequiredBody')}
         </AppText>
-        {url ? (
-          <Button title={t('updateNow')} onPress={() => Linking.openURL(url).catch(() => undefined)} style={styles.button} />
+        {safeHttpUrl(url) ? (
+          <Button title={t('updateNow')} onPress={() => void openSafeUrl(url, 'system')} style={styles.button} />
         ) : (
           <AppText variant="caption" tone="muted" style={styles.center}>
             {t('updateNoLink')}

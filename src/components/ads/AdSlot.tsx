@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
-import * as WebBrowser from 'expo-web-browser';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { trackAdClick, type AdSlotName } from '@/features/ads/api';
 import { useAds } from '@/features/ads/hooks';
+import { openSafeUrl } from '@/lib/url';
 import { radius, spacing, useTheme } from '@/theme';
 
 /** Picked once per launch, so rotation differs between sessions but stays stable while scrolling. */
@@ -35,7 +35,7 @@ export function AdSlot({ slot, seed = 0, index }: { slot: AdSlotName; seed?: num
   const ratio = ad.width && ad.height ? ad.width / ad.height : DEFAULT_RATIO[slot];
   const open = () => {
     trackAdClick(ad.id).catch(() => undefined);
-    WebBrowser.openBrowserAsync(ad.link_url).catch(() => undefined);
+    void openSafeUrl(ad.link_url);
   };
 
   return (

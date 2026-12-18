@@ -1,6 +1,5 @@
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AppText } from '@/components/ui/AppText';
@@ -9,6 +8,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { useMediaDetail } from '@/features/media/hooks';
 import { useT } from '@/i18n';
 import { formatDateTime, formatDuration, pick } from '@/lib/format';
+import { openSafeUrl, safeHttpUrl } from '@/lib/url';
 import { useEdition } from '@/stores/preferences.store';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -39,7 +39,7 @@ export default function MediaDetailScreen() {
   if (!query.data) return <EmptyState message={t('noMediaYet')} />;
 
   const item = query.data;
-  const playUrl = item.stream_url || item.file_url;
+  const playUrl = safeHttpUrl(item.stream_url || item.file_url);
 
   return (
     <ScrollView contentContainerStyle={[styles.scroll, { backgroundColor: colors.background }]}>
@@ -59,7 +59,7 @@ export default function MediaDetailScreen() {
           <Button
             title={t('openMedia')}
             onPress={() => {
-              WebBrowser.openBrowserAsync(playUrl).catch(() => undefined);
+              void openSafeUrl(playUrl);
             }}
           />
         ) : null}
