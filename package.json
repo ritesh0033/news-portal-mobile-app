@@ -60,9 +60,6 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
-    "modulePathIgnorePatterns": [
-      "<rootDir>/backend/"
-    ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
     }

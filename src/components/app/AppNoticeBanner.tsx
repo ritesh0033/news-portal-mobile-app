@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { useAppNotice } from '@/features/appconfig/hooks';
 import { useT } from '@/i18n';
 import { pick } from '@/lib/format';
+import { openSafeUrl, safeHttpUrl } from '@/lib/url';
 import { useEdition } from '@/stores/preferences.store';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -16,7 +17,7 @@ export function AppNoticeBanner() {
   const { colors } = useTheme();
 
   const message = notice.maintenance ? pick(notice.maintenance.en, notice.maintenance.ne, edition) : '';
-  const url = notice.updateUrl;
+  const url = safeHttpUrl(notice.updateUrl);
   const showUpdate = notice.update === 'available' && url !== null;
   if (!message && !showUpdate) return null;
 
@@ -32,7 +33,7 @@ export function AppNoticeBanner() {
         </View>
       ) : null}
       {showUpdate ? (
-        <Pressable accessibilityRole="link" onPress={() => Linking.openURL(url).catch(() => undefined)} style={box}>
+        <Pressable accessibilityRole="link" onPress={() => void openSafeUrl(url, 'system')} style={box}>
           <Ionicons name="arrow-up-circle-outline" size={20} color={colors.primary} />
           <AppText variant="label" style={styles.text}>
             {t('updateAvailable')}

@@ -13,12 +13,11 @@ mobile-app/
 │   ├── app/                 # Routes = screens (Expo Router). Thin.
 │   └── …                    # Everything that isn't a route (see §3)
 ├── assets/                  # Fonts, images, icons, splash, sounds
-├── backend/                 # Companion API (Django) for mobile-only features — see backend/README.md
 ├── docs/                    # This documentation
-├── e2e/                     # Maestro flows (end-to-end)
+├── e2e/                     # Maestro flows (planned end-to-end tests)
 ├── app.json                 # Expo config (name, scheme, bundle ids, plugins, permissions)
 ├── eas.json                 # EAS Build profiles (`preview` = installable APK)
-├── metro.config.js          # Keeps Metro out of backend/
+├── metro.config.js          # Metro bundler config
 ├── tsconfig.json            # strict; path alias "@/*" → "src/*"
 ├── eslint.config.js         # eslint-config-expo
 ├── package.json             # scripts + Jest config (preset jest-expo)
@@ -50,13 +49,13 @@ src/app/
 │   └── notifications.tsx          # Soft-ask before the OS permission prompt
 │
 ├── (tabs)/
-│   ├── _layout.tsx            ✅  # Bottom tabs (+ mini-player later); redirects to onboarding
-│   ├── index.tsx              ✅  # Home: breaking bar, banner, ranked feed, ads (photo of the day later)
+│   ├── _layout.tsx            ✅  # Bottom tabs + docked radio mini-player; redirects to onboarding
+│   ├── index.tsx              ✅  # Home: breaking bar, banner, services, ads, categories, media
 │   ├── categories.tsx         ✅  # Category tree (menu sections first)
-│   ├── search.tsx             ✅  # Search (`/news/?search=`) — a tab for now
-│   ├── media.tsx                  # Podcast · Radio · TV · Video segments
-│   ├── calendar.tsx               # BS month grid + today card + rashifal widget
-│   ├── newsroom.tsx               # (phase 2) Reporter: my articles, drafts, review queue
+│   ├── radio.tsx              ✅  # Chandrasurya FM live player + radio list
+│   ├── search.tsx             ✅  # Search (`/news/?search=`)
+│   ├── calendar.tsx           ✅  # BS month grid + today card + rashifal link
+│   ├── newsroom.tsx           ✅  # Reporter: my articles, drafts, review queue
 │   └── more.tsx               ✅  # Account, location, saved, history, settings, sign out
 │
 ├── news/
@@ -103,12 +102,17 @@ src/app/
 │       ├── index.tsx              # District/national reporter review queue
 │       └── [slug].tsx             # Read + approve / reject with note
 │
+├── forex.tsx                  ✅  # NRB exchange rates + converter
+├── gold-silver.tsx            ✅  # FENEGOSIDA bullion rates + calculator
+├── date-converter.tsx         ✅  # BS ↔ AD converter
+├── vat-calculator.tsx         ✅  # VAT calculator
+├── emi-calculator.tsx         ✅  # Loan EMI calculator
 ├── settings.tsx               ✅  # Edition, theme, text size (time format, notifications, data saver later)
-├── about.tsx
-├── contact.tsx                    # Enquiry form
-├── feedback.tsx
-├── privacy.tsx
-└── terms.tsx
+├── about.tsx                  ✅
+├── contact.tsx                ✅  # Enquiry form
+├── feedback.tsx               ✅
+├── privacy.tsx                ✅
+├── terms.tsx                  ✅
 ```
 
 **Rule:** a route file imports hooks from `src/features/*` and components from
@@ -136,23 +140,29 @@ src/
 │   ├── news/                 ✅  # types · api · hooks (feed, breaking, banner, article, comments, saved, history)
 │   │                             #   · repo (SQLite: article cache, saved, read history)
 │   ├── ads/                  ✅  # api (live ads per slot, click) · hooks
-│   ├── media/                    # MediaContent + PhotoOfTheDay (+ likes, comments)
-│   ├── calendar/                 # CalendarDay, Rashifal
-│   ├── notifications/            # Inbox, mark_read
-│   ├── notes/                    # CRUD + outbox
-│   ├── feedback/                 # Feedback, Enquiry, CompanyDetails (branding)
-│   ├── devices/                  # Push token register/unregister (after backend adds /devices/)
-│   └── newsroom/                 # (phase 2) reporter drafts + upload
+│   ├── media/                ✅  # MediaContent + PhotoOfTheDay (+ likes, comments)
+│   ├── calendar/             ✅  # CalendarDay, Rashifal
+│   ├── notifications/        ✅  # Inbox, mark_read
+│   ├── notes/                ✅  # Personal notes CRUD
+│   ├── feedback/             ✅  # Feedback, Enquiry, CompanyDetails (branding)
+│   ├── devices/              ✅  # Push token register/unregister
+│   ├── rates/                ✅  # NRB Forex + FENEGOSIDA Bullion API, parsers, hooks
+│   ├── appconfig/            ✅  # Force-update + maintenance config
+│   ├── team/                 ✅  # Our team + org helpers
+│   └── newsroom/             ✅  # Reporter drafts, review queue, image upload
 │
 ├── components/                   # Presentational, grouped by domain (mirrors frontend/src/components)
-│   ├── ui/                   ✅  # AppText, Button, TextField, ListRow, Segmented, Skeleton, States
-│   │                             #   (Loading/Empty/Error), OfflineBanner
-│   ├── news/                 ✅  # NewsCard (hero/row), FeedList (FlashList + inline ads), BreakingBar,
-│   │                             #   BannerCarousel, ArticleBody, ScopeBadge, byline
+│   ├── ui/                   ✅  # AppText, Button, TextField, ListRow, SelectSheet, Segmented, Skeleton, States, OfflineBanner
+│   ├── news/                 ✅  # NewsCard (hero/row), FeedList, BreakingBar, BannerCarousel, ArticleBody, CategoryRow, EditorialSection, BlogSection, OpinionSection
+│   ├── services/             ✅  # ServicesSection (Home 6-tile services bar)
+│   ├── layout/               ✅  # HomeHeader, BottomTabBar (+ RadioMiniPlayer), MoreContent, BrandGradientBar, SiteMark
 │   ├── ads/                  ✅  # AdSlot
-│   ├── locations/            ✅  # WardPicker (cascading, searchable), LocationSetup (GPS + picker)
+│   ├── app/                  ✅  # AppGate, AppNoticeBanner
+│   ├── admin/                ✅  # AdminOnly
+│   ├── locations/            ✅  # WardPicker (cascading, searchable)
 │   ├── accounts/             ✅  # AuthForm
-│   ├── media/  calendar/  notes/  team/  newsroom/     # later phases
+│   ├── media/                ✅  # MediaCard, MediaSlider, PhotoOfTheDayCard
+│   └── team/                 ✅  # TeamMemberCard, MemberAvatar
 │
 ├── db/                       ✅  # Local SQLite — see DATABASE.md
 │   ├── client.ts                 # openDatabaseSync('nepaliawaz.db'); serialWrite() queue for writes
@@ -161,20 +171,25 @@ src/
 │
 ├── stores/                   ✅  # Zustand
 │   ├── preferences.store.ts      # edition, ward (+ names), theme, textScale, onboardingDone — kv-store backed
-│   └── session.store.ts          # JWT pairs per edition (memory + SecureStore)
+│   ├── session.store.ts          # JWT pairs per edition (memory + SecureStore)
+│   └── player.store.ts           # Active radio station, playback status, error
 │
-├── hooks/                    ✅  # useDebounce, useSaveWard (device + account)
+├── hooks/                    ✅  # useDebounce
 ├── lib/                      ✅  # Pure helpers (unit-tested)
 │   ├── format.ts                 # pick(), relativeTime, Nepal time, Devanagari digits, compactNumber
 │   ├── article.ts                # toParagraphs, photoSlots (same as web), articleWebUrl
 │   ├── edition.ts                # Edition = 'en' | 'ne'; web 'np' ↔ 'ne'
+│   ├── rates.ts                  # Forex, bullion, VAT, EMI, and BS↔AD conversion helpers
+│   ├── url.ts                    # safeHttpUrl(), openSafeUrl() — http(s) guard for external links
+│   ├── version.ts                # Semantic version comparison for AppGate
 │   ├── storage.ts                # kv (expo-sqlite/kv-store) typed get/set
 │   └── secure-storage.ts         # Token pairs per edition in SecureStore
 ├── i18n/                     ✅  # strings.ts (typed en/ne tables), index.ts (useT, translate)
 ├── theme/                    ✅  # index.tsx: palette (light/dark), spacing, radius, fontSize, AppThemeProvider
 ├── config/                   ✅  # env.ts (EXPO_PUBLIC_*), constants.ts (page sizes, limits)
 ├── types/                    ✅  # api.ts: ApiEnvelope<T>, Paginated<T>
-└── services/                     # later: push, player, deeplinks, sync/outbox, monitoring
+└── services/                 ✅  # Runtime services outside React tree
+    └── player/radio.ts           # expo-audio live radio controller (native + web)
 ```
 
 ## 4. `assets/`

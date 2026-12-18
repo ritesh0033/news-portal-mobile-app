@@ -1,5 +1,4 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { BrandGradientBar } from '@/components/layout/BrandGradientBar';
@@ -11,6 +10,7 @@ import { useTeamMember } from '@/features/team/hooks';
 import { bioParagraphs, safeSocialLinks, teamMemberRole, teamMemberSummary } from '@/features/team/org';
 import { useT } from '@/i18n';
 import { pick } from '@/lib/format';
+import { openSafeUrl } from '@/lib/url';
 import { useEdition } from '@/stores/preferences.store';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -77,7 +77,7 @@ export default function TeamMemberScreen() {
                 <Pressable
                   key={network}
                   accessibilityRole="link"
-                  onPress={() => WebBrowser.openBrowserAsync(url).catch(() => undefined)}
+                  onPress={() => void openSafeUrl(url)}
                   style={({ pressed }) => [
                     styles.linkPill,
                     { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
