@@ -170,11 +170,20 @@ export default function ArticleScreen() {
           </View>
         ) : null}
 
-        <View style={styles.content}>
+        <View style={[styles.content, styles.actions]}>
           <Button
             title={t('comments')}
+            icon="chatbubble-outline"
             variant="secondary"
+            style={styles.actionButton}
             onPress={() => router.push({ pathname: '/news/[slug]/comments', params: { slug: data.slug } })}
+          />
+          <Button
+            title={t('share')}
+            icon="share-outline"
+            variant="secondary"
+            style={styles.actionButton}
+            onPress={share}
           />
         </View>
 
@@ -197,6 +206,8 @@ const styles = StyleSheet.create({
   cover: { width: '100%', aspectRatio: 16 / 9, marginTop: spacing.lg },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tag: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.pill },
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  actionButton: { flex: 1 },
   headerActions: { flexDirection: 'row', gap: spacing.md },
   headerButton: { padding: 2 },
 });
