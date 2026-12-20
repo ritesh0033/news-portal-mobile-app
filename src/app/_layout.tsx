@@ -2,7 +2,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ReactNode } from 'react';
+import * as Updates from 'expo-updates';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/api/query-client';
@@ -66,8 +68,37 @@ function NavigationTheme({ children }: { children: ReactNode }) {
   );
 }
 
+/** Checks EAS Update on launch and when returning to the foreground; silently skips
+ * in dev / Expo Go / offline so startup is never blocked. */
+function useAutoUpdate() {
+  const checkingRef = useRef(false);
+  useEffect(() => {
+    if (__DEV__ || !Updates.isEnabled) return;
+    const check = async () => {
+      if (checkingRef.current) return;
+      checkingRef.current = true;
+      try {
+        const result = await Updates.checkForUpdateAsync();
+        if (!result.isAvailable) return;
+        const fetched = await Updates.fetchUpdateAsync();
+        if (fetched.isNew) await Updates.reloadAsync();
+      } catch {
+        // Offline or update server unreachable — keep running the cached bundle.
+      } finally {
+        checkingRef.current = false;
+      }
+    };
+    void check();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void check();
+    });
+    return () => sub.remove();
+  }, []);
+}
+
 export default function RootLayout() {
   const ready = useBootstrap();
+  useAutoUpdate();
   if (!ready) return null;
 
   return (

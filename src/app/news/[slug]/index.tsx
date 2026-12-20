@@ -9,6 +9,7 @@ import { ArticleBody } from '@/components/news/ArticleBody';
 import { authorName } from '@/components/news/byline';
 import { RelatedNewsSection } from '@/components/news/RelatedNewsSection';
 import { ScopeBadge } from '@/components/news/ScopeBadge';
+import { ShareButtons } from '@/components/news/ShareButtons';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
@@ -156,6 +157,10 @@ export default function ArticleScreen() {
           )}
         </View>
 
+        <View style={[styles.section, { borderTopColor: colors.border }]}>
+          <ShareButtons url={articleWebUrl(env.webBaseUrl, edition, data.slug)} title={title} />
+        </View>
+
         <AdSlot slot="article_inline" />
 
         {data.tags.length > 0 ? (
@@ -170,20 +175,12 @@ export default function ArticleScreen() {
           </View>
         ) : null}
 
-        <View style={[styles.content, styles.actions]}>
+        <View style={[styles.section, { borderTopColor: colors.border }]}>
           <Button
             title={t('comments')}
             icon="chatbubble-outline"
             variant="secondary"
-            style={styles.actionButton}
             onPress={() => router.push({ pathname: '/news/[slug]/comments', params: { slug: data.slug } })}
-          />
-          <Button
-            title={t('share')}
-            icon="share-outline"
-            variant="secondary"
-            style={styles.actionButton}
-            onPress={share}
           />
         </View>
 
@@ -198,6 +195,13 @@ export default function ArticleScreen() {
 const styles = StyleSheet.create({
   scroll: { paddingBottom: spacing.xxl },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.md },
+  section: {
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.xl,
+    paddingTop: spacing.lg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: spacing.md,
+  },
   kicker: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   byline: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
   bylineText: { flex: 1 },
@@ -206,8 +210,6 @@ const styles = StyleSheet.create({
   cover: { width: '100%', aspectRatio: 16 / 9, marginTop: spacing.lg },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tag: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.pill },
-  actions: { flexDirection: 'row', gap: spacing.sm },
-  actionButton: { flex: 1 },
   headerActions: { flexDirection: 'row', gap: spacing.md },
   headerButton: { padding: 2 },
 });

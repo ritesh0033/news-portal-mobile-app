@@ -25,3 +25,11 @@ export function photoSlots(paragraphCount: number, photoCount: number): number[]
 export function articleWebUrl(webBaseUrl: string, edition: 'en' | 'ne', slug: string): string {
   return `${webBaseUrl}/${edition === 'ne' ? 'np' : 'en'}/news/${encodeURIComponent(slug)}`;
 }
+
+/** Web share-intent URLs matching `frontend/src/components/news/ShareButtons.tsx`. */
+export function articleShareUrls(url: string, title: string): { facebook: string; twitter: string } {
+  return {
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+    twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
+  };
+}
