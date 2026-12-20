@@ -17,6 +17,7 @@
     },
     "android": {
       "package": "com.nepaliawaz.app",
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#B91C1C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -25,10 +26,15 @@
       },
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION"
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
     },
     "web": {
       "output": "single",
@@ -84,6 +90,9 @@
       "eas": {
         "projectId": "633ee1aa-a1ba-46fa-8748-f83e073930bf"
       }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/633ee1aa-a1ba-46fa-8748-f83e073930bf"
     }
   }
 }
