@@ -99,16 +99,22 @@ describe('reverseGeocodePlace', () => {
 });
 
 describe('getWeatherForCoords', () => {
-  it('reads Open-Meteo temperature, weather code, and timezone and caches', async () => {
+  it('reads Open-Meteo temperature, weather code, timezone, and UTC offset and caches', async () => {
     mFetch.mockResolvedValueOnce(
       jsonResponse({
         timezone: 'Asia/Kathmandu',
+        utc_offset_seconds: 20700,
         current: { temperature_2m: 22.7, weather_code: 1 },
       }),
     );
 
     const first = await getWeatherForCoords(27.7172, 85.324);
-    expect(first).toEqual({ temperatureC: 22.7, weatherCode: 1, timeZone: 'Asia/Kathmandu' });
+    expect(first).toEqual({
+      temperatureC: 22.7,
+      weatherCode: 1,
+      timeZone: 'Asia/Kathmandu',
+      utcOffsetSeconds: 20700,
+    });
     const second = await getWeatherForCoords(27.7172, 85.324);
     expect(second).toEqual(first);
     expect(mFetch).toHaveBeenCalledTimes(1);

@@ -66,7 +66,50 @@ export function relativeTime(iso: string | null | undefined, edition: Edition, n
 }
 
 /** Nepal is UTC+05:45 all year (no DST). */
-const NEPAL_OFFSET_MS = (5 * 60 + 45) * 60 * 1000;
+export const NEPAL_OFFSET_SECONDS = (5 * 60 + 45) * 60;
+const NEPAL_OFFSET_MS = NEPAL_OFFSET_SECONDS * 1000;
+
+/** Wall-clock date/time parts at a given UTC offset in seconds (defaults to Nepal time, no Intl). */
+export function adPartsAtOffset(
+  now: Date = new Date(),
+  utcOffsetSeconds: number | null = NEPAL_OFFSET_SECONDS,
+): {
+  year: number;
+  month: number;
+  day: number;
+  weekday: number;
+  hour: number;
+  minute: number;
+  iso: string;
+} {
+  const offsetMs = (utcOffsetSeconds ?? NEPAL_OFFSET_SECONDS) * 1000;
+  const shifted = new Date(now.getTime() + offsetMs);
+  const year = shifted.getUTCFullYear();
+  const month = shifted.getUTCMonth();
+  const day = shifted.getUTCDate();
+  return {
+    year,
+    month,
+    day,
+    weekday: shifted.getUTCDay(),
+    hour: shifted.getUTCHours(),
+    minute: shifted.getUTCMinutes(),
+    iso: `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+  };
+}
+
+/** BS date corresponding to the reader's local calendar day at `utcOffsetSeconds`. */
+export function getBsDateAtOffset(
+  now: Date = new Date(),
+  utcOffsetSeconds: number | null = NEPAL_OFFSET_SECONDS,
+): NepaliDate {
+  const p = adPartsAtOffset(now, utcOffsetSeconds);
+  try {
+    return NepaliDate.fromEnglishDate(p.year, p.month, p.day);
+  } catch {
+    return new NepaliDate(new NepalTimezoneDate());
+  }
+}
 
 /** The wall-clock parts of an instant in Nepal time. */
 export function nepalParts(date: Date): { year: number; month: number; day: number; hour: number; minute: number } {
@@ -196,10 +239,61 @@ export function nepalAdParts(now: Date = new Date()): {
   };
 }
 
+/** Long-form AD date at a given UTC offset (defaults to Nepal time). */
+export function formatAdDateAtOffset(
+  now: Date = new Date(),
+  utcOffsetSeconds: number | null = NEPAL_OFFSET_SECONDS,
+): string {
+  const p = adPartsAtOffset(now, utcOffsetSeconds);
+  return `${MONTHS_LONG_EN[p.month]} ${p.day}, ${p.year}`;
+}
+
+/** Weekday + day + short month + year at a given UTC offset, e.g. "Tuesday 22 Dec 2026". */
+export function formatDayDateShortAtOffset(
+  now: Date = new Date(),
+  utcOffsetSeconds: number | null = NEPAL_OFFSET_SECONDS,
+): string {
+  const p = adPartsAtOffset(now, utcOffsetSeconds);
+  return `${WEEKDAYS_LONG_EN[p.weekday]} ${p.day} ${MONTHS_EN[p.month]} ${p.year}`;
+}
+
+/** Compact AD date for the masthead header at a given UTC offset, e.g. "Thu, Dec 11". */
+export function formatHeaderAdDateAtOffset(
+  now: Date = new Date(),
+  utcOffsetSeconds: number | null = NEPAL_OFFSET_SECONDS,
+): string {
+  const p = adPartsAtOffset(now, utcOffsetSeconds);
+  return `${WEEKDAYS_SHORT_EN[p.weekday]}, ${MONTHS_EN[p.month]} ${p.day}`;
+}
+
+/** Wall-clock time at a given UTC offset (defaults to Nepal time, no Intl). */
+export function formatClockAtOffset(
+  now: Date = new Date(),
+  edition: Edition = 'en',
+  utcOffsetSeconds: number | null = NEPAL_OFFSET_SECONDS,
+): { time: string; isDay: boolean } {
+  const p = adPartsAtOffset(now, utcOffsetSeconds);
+  const isDay = p.hour >= 6 && p.hour < 18;
+  const hour12 = p.hour % 12 || 12;
+  const minute = String(p.minute).padStart(2, '0');
+  const suffix = p.hour < 12 ? 'AM' : 'PM';
+  const raw = `${hour12}:${minute} ${suffix}`;
+  return {
+    time: edition === 'ne' ? toDevanagariDigits(raw) : raw,
+    isDay,
+  };
+}
+
 /** Long-form AD date in Nepal time, e.g. "December 13, 2026". */
 export function formatAdDate(now: Date = new Date()): string {
   const p = nepalAdParts(now);
   return `${MONTHS_LONG_EN[p.month]} ${p.day}, ${p.year}`;
+}
+
+/** Weekday + day + short month + year in Nepal time, e.g. "Tuesday 22 Dec 2026". */
+export function formatDayDateShort(now: Date = new Date()): string {
+  const p = nepalAdParts(now);
+  return `${WEEKDAYS_LONG_EN[p.weekday]} ${p.day} ${MONTHS_EN[p.month]} ${p.year}`;
 }
 
 /** AD month title for calendar headers, e.g. "December 2026". */

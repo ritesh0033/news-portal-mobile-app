@@ -14,9 +14,9 @@ import { useUnreadNotificationsCount } from '@/features/notifications/hooks';
 import { useT } from '@/i18n';
 import {
   formatBsDate,
-  formatHeaderAdDate,
-  formatHeaderClock,
-  getTodayBs,
+  formatClockAtOffset,
+  formatHeaderAdDateAtOffset,
+  getBsDateAtOffset,
   localDigits,
   pick,
   temperatureLabel,
@@ -91,8 +91,12 @@ export function HomeHeader() {
     ? (company?.logo_dark ?? company?.logo ?? LOGO_DARK)
     : (company?.logo ?? LOGO_LIGHT);
 
-  const dateLabel = edition === 'ne' ? formatBsDate(getTodayBs(), 'ne') : formatHeaderAdDate(now);
-  const clock = formatHeaderClock(now, edition);
+  const utcOffsetSeconds = place?.utcOffsetSeconds ?? null;
+  const dateLabel =
+    edition === 'ne'
+      ? formatBsDate(getBsDateAtOffset(now, utcOffsetSeconds), 'ne')
+      : formatHeaderAdDateAtOffset(now, utcOffsetSeconds);
+  const clock = formatClockAtOffset(now, edition, utcOffsetSeconds);
   const tempText = place?.weather ? temperatureLabel(place.weather.temperatureC, edition) : null;
 
   const targetEdition = edition === 'en' ? 'ne' : 'en';
