@@ -37,6 +37,7 @@ export interface PlaceWeather {
   temperatureC: number;
   weatherCode: number;
   timeZone: string | null;
+  utcOffsetSeconds: number | null;
 }
 
 export interface PlaceResolution {
@@ -51,6 +52,7 @@ export interface ReaderPlace {
   name: string;
   nameEn: string;
   timeZone: string | null;
+  utcOffsetSeconds: number | null;
   weather: { temperatureC: number; weatherCode: number } | null;
   source: 'gps' | 'ip';
 }
@@ -196,7 +198,7 @@ export function getWeatherForCoords(latitude: number, longitude: number, signal?
   const key = `place:weather:${lat},${lon}`;
 
   const cached = readKvCache<PlaceWeather>(key, WEATHER_TTL_MS);
-  if (cached) return Promise.resolve(cached);
+  if (cached && 'utcOffsetSeconds' in cached) return Promise.resolve(cached);
 
   const pending = inFlightWeather.get(key);
   if (pending) return pending;
@@ -211,6 +213,7 @@ export function getWeatherForCoords(latitude: number, longitude: number, signal?
     const data = await getJson<{
       current?: { temperature_2m?: number; weather_code?: number };
       timezone?: string;
+      utc_offset_seconds?: number;
     }>(url, undefined, signal);
     const temp = data?.current?.temperature_2m;
     const code = data?.current?.weather_code;
@@ -219,6 +222,7 @@ export function getWeatherForCoords(latitude: number, longitude: number, signal?
       temperatureC: temp,
       weatherCode: code,
       timeZone: data?.timezone ?? null,
+      utcOffsetSeconds: typeof data?.utc_offset_seconds === 'number' ? data.utc_offset_seconds : null,
     };
     writeKvCache(key, weather);
     return weather;
@@ -277,6 +281,7 @@ async function resolvePosition(pos: ReaderPosition): Promise<void> {
     name: geo.name,
     nameEn: geo.nameEn,
     timeZone: weather?.timeZone ?? null,
+    utcOffsetSeconds: weather?.utcOffsetSeconds ?? null,
     weather: weather ? { temperatureC: weather.temperatureC, weatherCode: weather.weatherCode } : null,
     source: pos.source,
   };

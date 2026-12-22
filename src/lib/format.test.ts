@@ -5,9 +5,12 @@ import {
   formatAdDate,
   formatAdIsoDate,
   formatAdMonthTitle,
+  formatClockAtOffset,
   formatDateTime,
+  formatDayDateShortAtOffset,
   formatDuration,
   formatHeaderAdDate,
+  formatHeaderAdDateAtOffset,
   formatHeaderClock,
   formatPinnedDate,
   nepalAdParts,
@@ -114,6 +117,18 @@ describe('header and media formatting', () => {
     expect(englishWeekday(1)).toBe('Monday');
     expect(formatAdMonthTitle(2026, 11)).toBe('December 2026');
     expect(formatAdIsoDate('2026-12-13')).toBe('Dec 13, 2026');
+  });
+
+  it('formats live date and clock according to country UTC offset (no Intl)', () => {
+    // 2026-12-22 19:30 UTC -> UK GMT (0): Tue 22 Dec 2026, 7:30 PM; Nepal (+5:45): Wed 23 Dec 2026, 1:15 AM
+    const sample = new Date('2026-12-22T19:30:00Z');
+    expect(formatDayDateShortAtOffset(sample, 0)).toBe('Tuesday 22 Dec 2026');
+    expect(formatHeaderAdDateAtOffset(sample, 0)).toBe('Tue, Dec 22');
+    expect(formatClockAtOffset(sample, 'en', 0)).toEqual({ time: '7:30 PM', isDay: false });
+    expect(formatDayDateShortAtOffset(sample, 20700)).toBe('Wednesday 23 Dec 2026');
+    expect(formatClockAtOffset(sample, 'en', 20700)).toEqual({ time: '1:15 AM', isDay: false });
+    // Falls back to Nepal when offset is null
+    expect(formatClockAtOffset(sample, 'ne', null)).toEqual({ time: '१:१५ AM', isDay: false });
   });
 
   it('validates and formats pinned note dates in both editions', () => {
