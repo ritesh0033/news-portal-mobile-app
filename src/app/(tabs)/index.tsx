@@ -8,10 +8,12 @@ import { MediaSlider } from '@/components/media/MediaSlider';
 import { PhotoOfTheDayCard } from '@/components/media/PhotoOfTheDayCard';
 import { BreakingBar } from '@/components/news/BreakingBar';
 import { HomeBannerNewsStrip } from '@/components/news/HomeBannerNewsStrip';
+import { HomeTrendingList } from '@/components/news/HomeTrendingList';
 import { ServicesSection } from '@/components/services/ServicesSection';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { useMediaList, usePhotoOfTheDay } from '@/features/media/hooks';
 import { useBanner, useBreaking, useTrendingFeed } from '@/features/news/hooks';
+import { rankByViews } from '@/features/news/ranking';
 import type { NewsListItem } from '@/features/news/types';
 import { spacing, useTheme } from '@/theme';
 
@@ -49,6 +51,11 @@ export default function HomeScreen() {
     if (topNews.length === 5) break;
   }
 
+  const publishedMs = (value: string | null) => (value ? new Date(value).getTime() : 0);
+  const latest = [...(feed.data ?? [])]
+    .sort((a, b) => publishedMs(b.published_at) - publishedMs(a.published_at))
+    .slice(0, 10);
+  const trending = rankByViews(feed.data ?? []).slice(0, 5);
   const photo = photoOfTheDay.data ?? null;
   const latestMedia = media.data?.results ?? [];
 
@@ -77,9 +84,11 @@ export default function HomeScreen() {
 
         <ServicesSection />
 
-        {photo ? <PhotoOfTheDayCard photo={photo} variant="section" /> : null}
+        <HomeTrendingList latestItems={latest} trendingItems={trending} />
 
         <MediaSlider items={latestMedia} />
+
+        {photo ? <PhotoOfTheDayCard photo={photo} variant="section" /> : null}
       </ScrollView>
     </View>
   );
