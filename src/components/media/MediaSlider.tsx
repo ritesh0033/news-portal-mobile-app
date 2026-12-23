@@ -12,22 +12,21 @@ import { MediaCard } from './MediaCard';
 const CARD_WIDTH = 224;
 const CARD_GAP = 24;
 
-type PodcastTab = 'video' | 'audio' | 'radio';
+type PodcastTab = 'video' | 'audio';
 
 const TAB_CONFIG: {
   key: PodcastTab;
   mediaType: MediaType;
   icon: keyof typeof Ionicons.glyphMap;
-  labelKey: 'videoPodcast' | 'audioPodcast' | 'radioPodcast';
-  emptyKey: 'noVideoPodcasts' | 'noAudioPodcasts' | 'noRadioPodcasts';
+  labelKey: 'videoPodcast' | 'audioPodcast';
+  emptyKey: 'noVideoPodcasts' | 'noAudioPodcasts';
 }[] = [
   { key: 'video', mediaType: 'video', icon: 'videocam-outline', labelKey: 'videoPodcast', emptyKey: 'noVideoPodcasts' },
   { key: 'audio', mediaType: 'podcast', icon: 'headset-outline', labelKey: 'audioPodcast', emptyKey: 'noAudioPodcasts' },
-  { key: 'radio', mediaType: 'radio', icon: 'radio-outline', labelKey: 'radioPodcast', emptyKey: 'noRadioPodcasts' },
 ];
 
 /**
- * "Podcasts & Videos" section with Video Podcast, Audio Podcast, and Radio Podcast tabs
+ * "Podcasts & Videos" section with Video Podcast and Audio Podcast tabs
  * plus a horizontal auto-advancing carousel.
  */
 export function MediaSlider({ items }: { items: MediaListItem[] }) {
@@ -38,15 +37,13 @@ export function MediaSlider({ items }: { items: MediaListItem[] }) {
 
   const videoQuery = useMediaList('video');
   const audioQuery = useMediaList('podcast');
-  const radioQuery = useMediaList('radio');
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const indexRef = useRef(0);
   const pausedRef = useRef(false);
 
   const activeConfig = TAB_CONFIG.find((c) => c.key === podcastTab) ?? TAB_CONFIG[0];
-  const activeQuery =
-    podcastTab === 'video' ? videoQuery : podcastTab === 'audio' ? audioQuery : radioQuery;
+  const activeQuery = podcastTab === 'video' ? videoQuery : audioQuery;
   const fallbackItems = items.filter((item) => item.type === activeConfig.mediaType);
   const activeItems = activeQuery.data?.results ?? fallbackItems;
 
@@ -81,43 +78,43 @@ export function MediaSlider({ items }: { items: MediaListItem[] }) {
         </View>
       </View>
 
-      {/* Video / Audio / Radio Podcast Tabs */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.tabRow}>
-        {TAB_CONFIG.map((tab) => {
-          const active = tab.key === podcastTab;
-          return (
-            <Pressable
-              key={tab.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              onPress={() => setPodcastTab(tab.key)}
-              style={[
-                styles.tabPill,
-                {
-                  backgroundColor: active ? colors.brand : colors.surface,
-                  borderColor: active ? colors.brand : colors.border,
-                },
-              ]}>
-              <Ionicons
-                name={tab.icon}
-                size={15}
-                color={active ? '#FFFFFF' : colors.textMuted}
-              />
-              <AppText
+      {/* Video / Audio Podcast Tabs */}
+      <View style={styles.tabWrap}>
+        <View
+          style={[
+            styles.tabBar,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}>
+          {TAB_CONFIG.map((tab) => {
+            const active = tab.key === podcastTab;
+            return (
+              <Pressable
+                key={tab.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                onPress={() => setPodcastTab(tab.key)}
                 style={[
-                  styles.tabText,
-                  { color: active ? '#FFFFFF' : colors.text },
-                ]}
-                numberOfLines={1}>
-                {t(tab.labelKey)}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+                  styles.tabBtn,
+                  active ? { backgroundColor: colors.brand } : null,
+                ]}>
+                <Ionicons
+                  name={tab.icon}
+                  size={15}
+                  color={active ? '#FFFFFF' : colors.textMuted}
+                />
+                <AppText
+                  style={[
+                    styles.tabText,
+                    { color: active ? '#FFFFFF' : colors.text },
+                  ]}
+                  numberOfLines={1}>
+                  {t(tab.labelKey)}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
 
       {activeQuery.isPending && activeItems.length === 0 ? (
         <View style={styles.stateWrap}>
@@ -197,19 +194,26 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 18,
   },
-  tabRow: {
+  tabWrap: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    gap: spacing.sm,
+    marginBottom: spacing.md,
   },
-  tabPill: {
+  tabBar: {
+    flexDirection: 'row',
+    padding: 3,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    gap: 4,
+  },
+  tabBtn: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.xs + 2,
     paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    borderWidth: 1,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.sm + 2,
   },
   tabText: {
     fontSize: 13,

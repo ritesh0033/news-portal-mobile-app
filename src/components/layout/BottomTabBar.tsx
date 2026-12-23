@@ -8,6 +8,7 @@ import { useT } from '@/i18n';
 import { pick } from '@/lib/format';
 import { playRadio, RADIO_NATIVE_MISSING_ERROR, stopRadio, toggleRadio } from '@/services/player/radio';
 import { CHANDRASURYA_RADIO, usePlayerStore } from '@/stores/player.store';
+import { type NewsSubTab, useNewsTabStore } from '@/stores/news-tab.store';
 import { useEdition } from '@/stores/preferences.store';
 import { spacing, useTheme } from '@/theme';
 
@@ -88,6 +89,8 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
   const t = useT();
   const { colors, dark } = useTheme();
   const radioStatus = usePlayerStore((s) => s.status);
+  const activeSubTab = useNewsTabStore((s) => s.activeSubTab);
+  const setActiveSubTab = useNewsTabStore((s) => s.setActiveSubTab);
 
   const tabMeta: Record<(typeof TAB_ORDER)[number], { label: string; icon: IconName; activeIcon: IconName }> = {
     categories: { label: t('tabNews'), icon: 'newspaper-outline', activeIcon: 'newspaper' },
@@ -98,7 +101,78 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
   };
 
   const routesByName = new Map(state.routes.map((route, index) => [route.name, { route, index }]));
+  const activeRouteName = state.routes[state.index]?.name;
   const bottomPad = Math.max(insets.bottom, spacing.xs);
+
+  if (activeRouteName === 'categories') {
+    const homeEntry = routesByName.get('index');
+    const newsItems: {
+      key: NewsSubTab;
+      label: string;
+      icon: IconName;
+      activeIcon: IconName;
+    }[] = [
+      { key: 'all', label: t('statusAll'), icon: 'newspaper-outline', activeIcon: 'newspaper' },
+      { key: 'latest', label: t('latestNews'), icon: 'flash-outline', activeIcon: 'flash' },
+      { key: 'international', label: t('newsTabInternational'), icon: 'globe-outline', activeIcon: 'globe' },
+      { key: 'trending', label: t('trendingNow'), icon: 'trending-up-outline', activeIcon: 'trending-up' },
+    ];
+
+    return (
+      <View
+        style={[
+          styles.wrap,
+          {
+            backgroundColor: colors.background,
+            borderTopColor: colors.border,
+            paddingBottom: bottomPad,
+          },
+        ]}>
+        <RadioMiniPlayer />
+
+        <View style={styles.bar}>
+          {homeEntry ? (
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityLabel={t('tabHome')}
+              onPress={() => {
+                setActiveSubTab('all');
+                navigateToTab(homeEntry.route.key);
+              }}
+              style={({ pressed }) => [styles.item, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
+              <View style={styles.iconWrap}>
+                <Ionicons name="home-outline" size={22} color={colors.textFaint} />
+              </View>
+              <AppText style={[styles.label, { color: colors.textFaint }]} numberOfLines={1}>
+                {t('tabHome')}
+              </AppText>
+            </Pressable>
+          ) : null}
+
+          {newsItems.map((item) => {
+            const focused = activeSubTab === item.key;
+            const tint = focused ? colors.primary : colors.textFaint;
+            return (
+              <Pressable
+                key={item.key}
+                accessibilityRole="tab"
+                accessibilityState={focused ? { selected: true } : {}}
+                accessibilityLabel={item.label}
+                onPress={() => setActiveSubTab(item.key)}
+                style={({ pressed }) => [styles.item, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
+                <View style={styles.iconWrap}>
+                  <Ionicons name={focused ? item.activeIcon : item.icon} size={22} color={tint} />
+                </View>
+                <AppText style={[styles.label, { color: tint }]} numberOfLines={1}>
+                  {item.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -130,6 +204,9 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
             });
             if (!focused && !event.defaultPrevented) {
               navigateToTab(route.key);
+            }
+            if (name === 'categories') {
+              setActiveSubTab('all');
             }
             if (name === 'radio' && radioStatus === 'idle') {
               void playRadio(CHANDRASURYA_RADIO);

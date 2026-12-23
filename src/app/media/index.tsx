@@ -79,7 +79,6 @@ const SECTION_META: {
 }[] = [
   { type: 'video', icon: 'videocam-outline', titleKey: 'videoPodcast', emptyKey: 'noVideoPodcasts' },
   { type: 'podcast', icon: 'headset-outline', titleKey: 'audioPodcast', emptyKey: 'noAudioPodcasts' },
-  { type: 'radio', icon: 'radio-outline', titleKey: 'radioPodcast', emptyKey: 'noRadioPodcasts' },
   { type: 'tv', icon: 'tv-outline', titleKey: 'mediaTv', emptyKey: 'noMediaYet', hideWhenEmpty: true },
 ];
 
@@ -96,7 +95,6 @@ export default function MediaIndexScreen() {
   const filteredQuery = useMediaList(filter === 'all' ? undefined : filter);
   const videoQuery = useMediaList('video');
   const audioQuery = useMediaList('podcast');
-  const radioQuery = useMediaList('radio');
 
   const isAll = filter === 'all';
   const activeQuery = isAll ? allQuery : filteredQuery;
@@ -107,9 +105,7 @@ export default function MediaIndexScreen() {
         ? videoQuery.data?.results
         : mediaType === 'podcast'
           ? audioQuery.data?.results
-          : mediaType === 'radio'
-            ? radioQuery.data?.results
-            : undefined;
+          : undefined;
     if (dedicated) return dedicated;
     return (allQuery.data?.results ?? []).filter((item) => item.type === mediaType);
   };
@@ -165,9 +161,7 @@ export default function MediaIndexScreen() {
                   ? t('noVideoPodcasts')
                   : filter === 'podcast'
                     ? t('noAudioPodcasts')
-                    : filter === 'radio'
-                      ? t('noRadioPodcasts')
-                      : t('noMediaYet')
+                    : t('noMediaYet')
               }
             />
           }
