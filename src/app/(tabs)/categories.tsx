@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Fragment, useState } from 'react';
+import { useNavigation } from 'expo-router';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AdSlot } from '@/components/ads/AdSlot';
@@ -7,36 +8,213 @@ import { BannerCarousel } from '@/components/news/BannerCarousel';
 import { BlogSection } from '@/components/news/BlogSection';
 import { CategoryRow } from '@/components/news/CategoryRow';
 import { EditorialSection } from '@/components/news/EditorialSection';
+import { FeedList } from '@/components/news/FeedList';
 import { NewsAutoSlider } from '@/components/news/NewsAutoSlider';
 import { OpinionSection } from '@/components/news/OpinionSection';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { FeedSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
-import { useBanner, useCategories, useTrendingFeed } from '@/features/news/hooks';
+import { useBanner, useCategories, useFeed, useTrendingFeed } from '@/features/news/hooks';
 import {
   DEDICATED_SECTION_SLUGS,
   WIDE_CATEGORY_SLUGS,
   rankByViews,
+  sortByLatest,
   sortCategoriesByPriority,
 } from '@/features/news/ranking';
 import { useT } from '@/i18n';
+import { useNewsTabStore } from '@/stores/news-tab.store';
 import { useEdition } from '@/stores/preferences.store';
 import { spacing, useTheme } from '@/theme';
 
+function LatestNewsView() {
+  const t = useT();
+  const edition = useEdition();
+  const { colors } = useTheme();
+  const query = useFeed({}, undefined, true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const items = useMemo(() => {
+    const all = query.data?.pages.flatMap((p) => p.results) ?? [];
+    return sortByLatest(all);
+  }, [query.data]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await query.refetch();
+    setRefreshing(false);
+  };
+
+  if (query.isPending) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <OfflineBanner />
+        <FeedSkeleton />
+      </View>
+    );
+  }
+  if (query.isError && items.length === 0) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <OfflineBanner />
+        <ErrorState message={apiErrorMessage(query.error, edition)} onRetry={() => void query.refetch()} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <OfflineBanner />
+      <FeedList
+        items={items}
+        empty={<EmptyState icon="flash-outline" message={t('feedEmpty')} />}
+        onEndReached={() => {
+          if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
+        }}
+        loadingMore={query.isFetchingNextPage}
+        loadMoreFailed={query.isFetchNextPageError}
+        refreshing={refreshing}
+        onRefresh={() => void onRefresh()}
+        hero
+        withAds
+      />
+    </View>
+  );
+}
+
+function InternationalNewsView() {
+  const t = useT();
+  const edition = useEdition();
+  const { colors } = useTheme();
+  const query = useFeed({ scope_level: 'international' }, undefined, true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const items = useMemo(
+    () => query.data?.pages.flatMap((p) => p.results) ?? [],
+    [query.data],
+  );
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await query.refetch();
+    setRefreshing(false);
+  };
+
+  if (query.isPending) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <OfflineBanner />
+        <FeedSkeleton />
+      </View>
+    );
+  }
+  if (query.isError && items.length === 0) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <OfflineBanner />
+        <ErrorState message={apiErrorMessage(query.error, edition)} onRetry={() => void query.refetch()} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <OfflineBanner />
+      <FeedList
+        items={items}
+        empty={<EmptyState icon="globe-outline" message={t('noInternationalNews')} />}
+        onEndReached={() => {
+          if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
+        }}
+        loadingMore={query.isFetchingNextPage}
+        loadMoreFailed={query.isFetchNextPageError}
+        refreshing={refreshing}
+        onRefresh={() => void onRefresh()}
+        hero
+        withAds
+      />
+    </View>
+  );
+}
+
+function TrendingNewsView() {
+  const t = useT();
+  const edition = useEdition();
+  const { colors } = useTheme();
+  const query = useTrendingFeed();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const items = useMemo(() => rankByViews(query.data ?? []), [query.data]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await query.refetch();
+    setRefreshing(false);
+  };
+
+  if (query.isPending) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <OfflineBanner />
+        <FeedSkeleton />
+      </View>
+    );
+  }
+  if (query.isError && items.length === 0) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <OfflineBanner />
+        <ErrorState message={apiErrorMessage(query.error, edition)} onRetry={() => void query.refetch()} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <OfflineBanner />
+      <FeedList
+        items={items}
+        empty={<EmptyState icon="trending-up-outline" message={t('feedEmpty')} />}
+        refreshing={refreshing}
+        onRefresh={() => void onRefresh()}
+        hero
+        withAds
+      />
+    </View>
+  );
+}
+
 /**
- * News tab: displays banner news, trending slider, and every news category section
- * (`EditorialSection`, `BannerCarousel`, `NewsAutoSlider`, `CategoryRow`, `BlogSection`, `OpinionSection`).
+ * News tab: bottom bar swaps to Home | All | Latest | International | Trending.
  */
 export default function CategoriesScreen() {
   const t = useT();
   const edition = useEdition();
+  const navigation = useNavigation();
   const { colors } = useTheme();
   const queryClient = useQueryClient();
+  const activeSubTab = useNewsTabStore((s) => s.activeSubTab);
 
   const banner = useBanner();
   const trendingFeed = useTrendingFeed();
   const categories = useCategories();
   const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    const title =
+      activeSubTab === 'latest'
+        ? t('latestNews')
+        : activeSubTab === 'international'
+          ? t('newsTabInternational')
+          : activeSubTab === 'trending'
+            ? t('trendingNow')
+            : t('tabNews');
+    navigation.setOptions({ title });
+  }, [activeSubTab, navigation, t]);
+
+  if (activeSubTab === 'latest') return <LatestNewsView />;
+  if (activeSubTab === 'international') return <InternationalNewsView />;
+  if (activeSubTab === 'trending') return <TrendingNewsView />;
 
   const refresh = async () => {
     setRefreshing(true);

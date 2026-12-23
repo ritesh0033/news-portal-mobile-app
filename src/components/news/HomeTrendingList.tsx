@@ -56,7 +56,7 @@ export function HomeTrendingList({ latestItems, trendingItems }: Props) {
             activeTab === 'latest' ? { backgroundColor: colors.brand } : null,
           ]}>
           <Ionicons
-            name="time-outline"
+            name={activeTab === 'latest' ? 'flash' : 'flash-outline'}
             size={15}
             color={activeTab === 'latest' ? '#FFFFFF' : colors.textMuted}
           />
