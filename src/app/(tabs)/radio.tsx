@@ -13,7 +13,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { MediaCard } from '@/components/media/MediaCard';
 import { AppText } from '@/components/ui/AppText';
 import { useMediaList } from '@/features/media/hooks';
 import { useT } from '@/i18n';
@@ -152,7 +151,6 @@ export default function RadioTabScreen() {
   const status = usePlayerStore((s) => s.status);
   const error = usePlayerStore((s) => s.error);
   const radioMedia = useMediaList('radio');
-  const podcastMedia = useMediaList('podcast');
 
   const isCurrent = station?.id === CHANDRASURYA_RADIO.id;
   const isPlaying = isCurrent && status === 'playing';
@@ -176,7 +174,6 @@ export default function RadioTabScreen() {
         : t('radioTapToPlay');
 
   const otherStations = radioMedia.data?.results ?? [];
-  const podcasts = podcastMedia.data?.results ?? [];
 
   const heroColors: [string, string, string] = dark
     ? ['#450A0A', '#881313', '#2A0808']
@@ -388,38 +385,6 @@ export default function RadioTabScreen() {
               })}
             </View>
           )}
-        </View>
-      ) : null}
-
-      {/* Podcasts Horizontal Shelf */}
-      {podcasts.length > 0 ? (
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionTitleRow}>
-              <Ionicons name="mic-outline" size={18} color={colors.brand} />
-              <AppText variant="subheading" style={styles.sectionTitle}>
-                {t('mediaPodcast')}
-              </AppText>
-            </View>
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => router.push('/media')}
-              hitSlop={8}
-              style={styles.seeAllBtn}>
-              <AppText variant="caption" tone="primary" style={styles.seeAllText}>
-                {t('seeAll')}
-              </AppText>
-              <Ionicons name="chevron-forward" size={14} color={colors.primary} />
-            </Pressable>
-          </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.podcastScroll}>
-            {podcasts.slice(0, 8).map((item) => (
-              <MediaCard key={item.id} item={item} width={220} />
-            ))}
-          </ScrollView>
         </View>
       ) : null}
 
@@ -728,9 +693,6 @@ const styles = StyleSheet.create({
   stationRowMeta: {
     flex: 1,
     gap: 2,
-  },
-  podcastScroll: {
-    gap: spacing.md,
   },
   exploreCard: {
     flexDirection: 'row',
