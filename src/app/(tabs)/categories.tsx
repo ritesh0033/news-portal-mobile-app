@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigation } from 'expo-router';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AdSlot } from '@/components/ads/AdSlot';
@@ -216,10 +216,6 @@ export default function CategoriesScreen() {
     navigation.setOptions({ title });
   }, [activeSubTab, navigation, t]);
 
-  if (activeSubTab === 'latest') return <LatestNewsView />;
-  if (activeSubTab === 'international') return <InternationalNewsView />;
-  if (activeSubTab === 'trending') return <TrendingNewsView />;
-
   const refresh = async () => {
     setRefreshing(true);
     await Promise.allSettled([
@@ -239,24 +235,6 @@ export default function CategoriesScreen() {
     (trendingFeed.data?.length ?? 0) > 0;
   const isInitialError = categories.isError && trendingFeed.isError && !hasCoreData;
 
-  if (isInitialLoading) {
-    return (
-      <View style={[styles.screen, { backgroundColor: colors.background }]}>
-        <OfflineBanner />
-        <FeedSkeleton />
-      </View>
-    );
-  }
-
-  if (isInitialError) {
-    return (
-      <View style={[styles.screen, { backgroundColor: colors.background }]}>
-        <OfflineBanner />
-        <ErrorState message={apiErrorMessage(categories.error ?? trendingFeed.error, edition)} onRetry={refresh} />
-      </View>
-    );
-  }
-
   const allCategories = categories.data ?? [];
   const trending = rankByViews(trendingFeed.data ?? []).slice(0, 10);
   const sectionCategories = sortCategoriesByPriority(
@@ -266,54 +244,83 @@ export default function CategoriesScreen() {
   const mainCategories = sectionCategories.filter((c) => !WIDE_CATEGORY_SLUGS.includes(c.slug));
   const blogCategory = allCategories.find((c) => c.slug === 'blog');
 
+  let content: ReactNode;
+  if (activeSubTab === 'latest') {
+    content = <LatestNewsView />;
+  } else if (activeSubTab === 'international') {
+    content = <InternationalNewsView />;
+  } else if (activeSubTab === 'trending') {
+    content = <TrendingNewsView />;
+  } else if (isInitialLoading) {
+    content = (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <OfflineBanner />
+        <FeedSkeleton />
+      </View>
+    );
+  } else if (isInitialError) {
+    content = (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <OfflineBanner />
+        <ErrorState message={apiErrorMessage(categories.error ?? trendingFeed.error, edition)} onRetry={refresh} />
+      </View>
+    );
+  } else {
+    content = (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <OfflineBanner />
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                void refresh();
+              }}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
+          }>
+          <View style={styles.topBand}>
+            <EditorialSection variant="banner" />
+            <BannerCarousel items={banner.data ?? []} />
+          </View>
+
+          <AdSlot slot="home_top" />
+
+          <NewsAutoSlider items={trending} />
+
+          {sectionCategories.length === 0 ? (
+            <EmptyState message={t('feedEmpty')} />
+          ) : (
+            mainCategories.map((category) => (
+              <Fragment key={category.id}>
+                {category.slug === 'society' ? <AdSlot slot="home_top" index={1} /> : null}
+                <CategoryRow category={category} />
+              </Fragment>
+            ))
+          )}
+
+          <AdSlot slot="home_top" index={2} />
+
+          <EditorialSection variant="sidebar" />
+          {blogCategory ? <BlogSection category={blogCategory} /> : null}
+          <AdSlot slot="home_side" />
+          <OpinionSection />
+
+          {wideCategories.map((category) => (
+            <CategoryRow key={category.id} category={category} columns={4} />
+          ))}
+
+          <SiteFooter />
+        </ScrollView>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <OfflineBanner />
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => {
-              void refresh();
-            }}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
-          />
-        }>
-        <View style={styles.topBand}>
-          <EditorialSection variant="banner" />
-          <BannerCarousel items={banner.data ?? []} />
-        </View>
-
-        <AdSlot slot="home_top" />
-
-        <NewsAutoSlider items={trending} />
-
-        {sectionCategories.length === 0 ? (
-          <EmptyState message={t('feedEmpty')} />
-        ) : (
-          mainCategories.map((category) => (
-            <Fragment key={category.id}>
-              {category.slug === 'society' ? <AdSlot slot="home_top" index={1} /> : null}
-              <CategoryRow category={category} />
-            </Fragment>
-          ))
-        )}
-
-        <AdSlot slot="home_top" index={2} />
-
-        <EditorialSection variant="sidebar" />
-        {blogCategory ? <BlogSection category={blogCategory} /> : null}
-        <AdSlot slot="home_side" />
-        <OpinionSection />
-
-        {wideCategories.map((category) => (
-          <CategoryRow key={category.id} category={category} columns={4} />
-        ))}
-
-        <SiteFooter />
-      </ScrollView>
+      {content}
     </View>
   );
 }

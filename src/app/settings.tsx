@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
@@ -25,42 +26,46 @@ export default function SettingsScreen() {
   const { edition, theme, textScale, setEdition, setTheme, setTextScale } = usePreferencesStore();
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={styles.scroll}>
       <Stack.Screen options={{ title: t('settings') }} />
-      <Section title={t('edition')}>
-        {/* Switching edition changes every edition-keyed cache; the other edition's session stays signed in. */}
-        <Segmented<Edition>
-          value={edition ?? 'ne'}
-          onChange={setEdition}
-          options={[
-            { value: 'ne', label: 'नेपाली' },
-            { value: 'en', label: 'English' },
-          ]}
-        />
-      </Section>
-      <Section title={t('theme')}>
-        <Segmented<ThemePreference>
-          value={theme}
-          onChange={setTheme}
-          options={[
-            { value: 'system', label: t('themeSystem') },
-            { value: 'light', label: t('themeLight') },
-            { value: 'dark', label: t('themeDark') },
-          ]}
-        />
-      </Section>
-      <Section title={t('textSize')}>
-        <View style={styles.row}>
-          <Button title={t('smaller')} variant="secondary" onPress={() => setTextScale(textScale - 0.1)} style={styles.flex} />
-          <Button title={t('larger')} variant="secondary" onPress={() => setTextScale(textScale + 0.1)} style={styles.flex} />
-        </View>
-        <AppText scaled>{t('textSizePreview')}</AppText>
-      </Section>
+      <View style={styles.content}>
+        <Section title={t('edition')}>
+          {/* Switching edition changes every edition-keyed cache; the other edition's session stays signed in. */}
+          <Segmented<Edition>
+            value={edition ?? 'ne'}
+            onChange={setEdition}
+            options={[
+              { value: 'ne', label: 'नेपाली' },
+              { value: 'en', label: 'English' },
+            ]}
+          />
+        </Section>
+        <Section title={t('theme')}>
+          <Segmented<ThemePreference>
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: 'system', label: t('themeSystem') },
+              { value: 'light', label: t('themeLight') },
+              { value: 'dark', label: t('themeDark') },
+            ]}
+          />
+        </Section>
+        <Section title={t('textSize')}>
+          <View style={styles.row}>
+            <Button title={t('smaller')} variant="secondary" onPress={() => setTextScale(textScale - 0.1)} style={styles.flex} />
+            <Button title={t('larger')} variant="secondary" onPress={() => setTextScale(textScale + 0.1)} style={styles.flex} />
+          </View>
+          <AppText scaled>{t('textSizePreview')}</AppText>
+        </Section>
+      </View>
+      <SiteFooter />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
   content: { padding: spacing.xl, gap: spacing.xl },
   section: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },

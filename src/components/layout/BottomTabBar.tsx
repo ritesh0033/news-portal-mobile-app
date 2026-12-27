@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import type { Tabs } from 'expo-router';
+import { type Tabs, useRouter } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
@@ -16,7 +16,7 @@ export type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tab
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export const TAB_ORDER = ['categories', 'radio', 'index', 'calendar', 'more'] as const;
+export const TAB_ORDER = ['categories', 'radio', 'index', 'podcast', 'calendar', 'more'] as const;
 export type FooterTabName = (typeof TAB_ORDER)[number];
 
 export function RadioMiniPlayer() {
@@ -92,7 +92,7 @@ export interface FooterTabBarProps {
 }
 
 /**
- * Shared five-slot bottom navigation footer (News, Radio, centered Home circle,
+ * Shared six-slot bottom navigation footer (News, Radio, Home, Podcast,
  * Calendar, More) with the docked live radio mini-player above it.
  */
 export function FooterTabBar({
@@ -112,6 +112,7 @@ export function FooterTabBar({
     categories: { label: t('tabNews'), icon: 'newspaper-outline', activeIcon: 'newspaper' },
     radio: { label: t('tabRadio'), icon: 'radio-outline', activeIcon: 'radio' },
     index: { label: t('tabHome'), icon: 'home-outline', activeIcon: 'home' },
+    podcast: { label: t('mediaPodcast'), icon: 'mic-outline', activeIcon: 'mic' },
     calendar: { label: t('calendar'), icon: 'calendar-outline', activeIcon: 'calendar' },
     more: { label: t('tabMore'), icon: 'grid-outline', activeIcon: 'grid' },
   };
@@ -199,11 +200,12 @@ export function FooterTabBar({
 }
 
 /**
- * Five-slot bottom bar with Home centered (News, Radio, Home, Calendar, More)
+ * Six-slot bottom bar (News, Radio, Home, Podcast, Calendar, More)
  * and a docked live radio mini-player above it.
  */
 export function BottomTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const t = useT();
+  const router = useRouter();
   const { colors } = useTheme();
   const radioStatus = usePlayerStore((s) => s.status);
   const activeSubTab = useNewsTabStore((s) => s.activeSubTab);
@@ -222,9 +224,9 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
       activeIcon: IconName;
     }[] = [
       { key: 'all', label: t('statusAll'), icon: 'newspaper-outline', activeIcon: 'newspaper' },
-      { key: 'latest', label: t('latestNews'), icon: 'flash-outline', activeIcon: 'flash' },
+      { key: 'latest', label: t('newsTabLatest'), icon: 'flash-outline', activeIcon: 'flash' },
       { key: 'international', label: t('newsTabInternational'), icon: 'globe-outline', activeIcon: 'globe' },
-      { key: 'trending', label: t('trendingNow'), icon: 'trending-up-outline', activeIcon: 'trending-up' },
+      { key: 'trending', label: t('newsTabTrending'), icon: 'trending-up-outline', activeIcon: 'trending-up' },
     ];
 
     return (
@@ -239,7 +241,7 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
         ]}>
         <RadioMiniPlayer />
 
-        <View style={styles.bar}>
+        <View style={styles.newsBar}>
           {homeEntry ? (
             <Pressable
               accessibilityRole="tab"
@@ -248,7 +250,8 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
                 setActiveSubTab('all');
                 navigateToTab(homeEntry.route.key);
               }}
-              style={({ pressed }) => [styles.item, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
+              hitSlop={6}
+              style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
               <View style={styles.iconWrap}>
                 <Ionicons name="home-outline" size={22} color={colors.textFaint} />
               </View>
@@ -268,7 +271,8 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
                 accessibilityState={focused ? { selected: true } : {}}
                 accessibilityLabel={item.label}
                 onPress={() => setActiveSubTab(item.key)}
-                style={({ pressed }) => [styles.item, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
+                hitSlop={6}
+                style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
                 <View style={styles.iconWrap}>
                   <Ionicons name={focused ? item.activeIcon : item.icon} size={22} color={tint} />
                 </View>
@@ -278,6 +282,20 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
               </Pressable>
             );
           })}
+
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityLabel={t('mediaPodcast')}
+            onPress={() => router.push('/media')}
+            hitSlop={6}
+            style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
+            <View style={styles.iconWrap}>
+              <Ionicons name="mic-outline" size={22} color={colors.textFaint} />
+            </View>
+            <AppText style={[styles.label, { color: colors.textFaint }]} numberOfLines={1}>
+              {t('mediaPodcast')}
+            </AppText>
+          </Pressable>
         </View>
       </View>
     );
@@ -302,6 +320,10 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
       bottomInset={insets.bottom}
       accessibilityLabels={accessibilityLabels}
       onPressTab={(name) => {
+        if (name === 'podcast') {
+          router.push('/media');
+          return;
+        }
         const entry = routesByName.get(name);
         if (!entry) return;
         const { route, index } = entry;
@@ -369,11 +391,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     overflow: 'visible',
   },
+  newsBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+  },
+  newsItem: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingBottom: spacing.xs,
+    flexShrink: 0,
+  },
   item: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'flex-end',
     paddingBottom: spacing.xs,
+    paddingHorizontal: 1,
   },
   sideItem: {
     paddingTop: spacing.sm,
@@ -403,8 +438,8 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   label: {
-    fontSize: 10.5,
-    lineHeight: 14,
+    fontSize: 10,
+    lineHeight: 13,
     fontWeight: '600',
     marginTop: 2,
   },

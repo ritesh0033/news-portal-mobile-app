@@ -7,7 +7,7 @@ export default function MoreScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('tabMore') }} />
-      <MoreContent />
+      <MoreContent showFooter />
     </>
   );
 }

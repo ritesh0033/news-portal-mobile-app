@@ -11,6 +11,7 @@ import { localDigits, pick } from '@/lib/format';
 import { useEdition } from '@/stores/preferences.store';
 import { useIsSignedIn } from '@/stores/session.store';
 import { radius, spacing, useTheme } from '@/theme';
+import { SiteFooter } from './SiteFooter';
 
 function AccountCard({ onBeforeNavigate }: { onBeforeNavigate?: () => void }) {
   const t = useT();
@@ -54,10 +55,12 @@ export function MoreContent({
   onNavigate,
   onClose,
   showServices = false,
+  showFooter = false,
 }: {
   onNavigate?: () => void;
   onClose?: () => void;
   showServices?: boolean;
+  showFooter?: boolean;
 }) {
   const t = useT();
   const edition = useEdition();
@@ -72,7 +75,7 @@ export function MoreContent({
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
+    <ScrollView contentContainerStyle={showFooter ? styles.screenWithFooter : styles.screen}>
       <AccountCard onBeforeNavigate={onNavigate ?? onClose} />
       {caps.canWrite ? (
         <View style={styles.group}>
@@ -126,12 +129,19 @@ export function MoreContent({
       <AppText variant="caption" tone="faint" style={styles.version}>
         {t('version', { v: localDigits(Constants.expoConfig?.version ?? '0.0.0', edition) })}
       </AppText>
+      {showFooter ? (
+        <View style={styles.footerWrap}>
+          <SiteFooter />
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { paddingBottom: spacing.xxl },
+  screenWithFooter: { flexGrow: 1 },
+  footerWrap: { marginTop: spacing.xl },
   signInWrap: { marginHorizontal: spacing.lg, marginTop: spacing.lg, marginBottom: spacing.sm },
   card: { margin: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, gap: spacing.sm },
   group: { marginTop: spacing.sm },

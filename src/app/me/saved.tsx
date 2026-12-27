@@ -20,6 +20,7 @@ export default function SavedScreen() {
           empty={<EmptyState icon="bookmark-outline" message={t('savedEmpty')} />}
           refreshing={false}
           onRefresh={() => void saved.refetch()}
+          showFooter
         />
       )}
     </>

@@ -45,6 +45,7 @@ export default function SearchScreen() {
         }}
         loadingMore={feed.isFetchingNextPage}
         loadMoreFailed={feed.isFetchNextPageError}
+        showFooter
       />
     );
 

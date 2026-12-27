@@ -1,6 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
 import { Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { NoteCard } from '@/components/notes/NoteCard';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -85,6 +86,7 @@ export default function NotesScreen() {
             <EmptyState icon="create-outline" message={t('notesEmpty')} />
           )
         }
+        ListFooterComponent={<SiteFooter />}
         onEndReached={() => {
           if (notes.hasNextPage && !notes.isFetchingNextPage) {
             void notes.fetchNextPage();
@@ -97,8 +99,8 @@ export default function NotesScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, padding: spacing.xl, gap: spacing.md },
-  list: { flexGrow: 1, padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
-  header: { gap: spacing.md, marginBottom: spacing.xs },
+  list: { flexGrow: 1, paddingTop: spacing.lg, gap: spacing.md },
+  header: { gap: spacing.md, marginBottom: spacing.xs, paddingHorizontal: spacing.lg },
   hint: { fontSize: 14, lineHeight: 20 },
-  cardWrap: { marginBottom: spacing.xs },
+  cardWrap: { marginBottom: spacing.xs, paddingHorizontal: spacing.lg },
 });
