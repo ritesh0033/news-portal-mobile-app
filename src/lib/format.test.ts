@@ -13,6 +13,8 @@ import {
   formatHeaderAdDateAtOffset,
   formatHeaderClock,
   formatPinnedDate,
+  formatUtcOffsetLabel,
+  humidityLabel,
   nepalAdParts,
   nepalTodayIso,
   parseIsoDate,
@@ -21,6 +23,7 @@ import {
   temperatureLabel,
   toDevanagariDigits,
   weatherLabel,
+  windSpeedLabel,
 } from './format';
 
 describe('pick', () => {
@@ -86,6 +89,19 @@ describe('weather formatting', () => {
     expect(weatherLabel(63, 'ne')).toBe('वर्षा');
     expect(temperatureLabel(24.4, 'en')).toBe('24°C');
     expect(temperatureLabel(24.4, 'ne')).toBe('२४°C');
+    expect(humidityLabel(72.6, 'en')).toBe('73%');
+    expect(humidityLabel(72.6, 'ne')).toBe('७३%');
+    expect(windSpeedLabel(14.2, 'en')).toBe('14 km/h');
+    expect(windSpeedLabel(14.2, 'ne')).toBe('१४ कि.मि./घण्टा');
+  });
+
+  it('formats short timezone labels without Intl', () => {
+    expect(formatUtcOffsetLabel(0, 'GMT')).toBe('GMT');
+    expect(formatUtcOffsetLabel(3600, 'BST')).toBe('BST');
+    expect(formatUtcOffsetLabel(0, 'GMT+0')).toBe('GMT');
+    expect(formatUtcOffsetLabel(20700, 'GMT+5:45')).toBe('UTC+05:45');
+    expect(formatUtcOffsetLabel(-18000, null)).toBe('UTC-05:00');
+    expect(formatUtcOffsetLabel(null, null)).toBe('');
   });
 });
 

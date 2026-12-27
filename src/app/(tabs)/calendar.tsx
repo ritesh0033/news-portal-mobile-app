@@ -1,22 +1,32 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import NepaliDate from 'nepali-datetime';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { weatherIcon } from '@/components/locations/weather-icon';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { useCalendarDay, useCalendarDays } from '@/features/calendar/hooks';
+import { useReaderPlace } from '@/features/locations/hooks';
+import { useLiveClock } from '@/hooks/useLiveClock';
 import { useT } from '@/i18n';
 import {
+  adPartsAtOffset,
   bsDateKey,
   englishWeekday,
-  formatAdDate,
+  formatAdDateAtOffset,
   formatAdIsoDate,
   formatAdMonthTitle,
   formatBsDate,
-  getTodayBs,
-  nepalAdParts,
+  formatClockAtOffset,
+  formatUtcOffsetLabel,
+  getBsDateAtOffset,
+  humidityLabel,
   nepaliWeekday,
+  temperatureLabel,
   toDevanagariDigits,
+  weatherLabel,
+  windSpeedLabel,
 } from '@/lib/format';
 import { useEdition } from '@/stores/preferences.store';
 import { radius, spacing, useTheme } from '@/theme';
@@ -53,12 +63,37 @@ export default function CalendarTabScreen() {
   const { colors } = useTheme();
   const isNepali = edition === 'ne';
 
-  const now = useMemo(() => new Date(), []);
-  const todayBs = useMemo(() => getTodayBs(), []);
-  const todayAd = useMemo(() => nepalAdParts(now), [now]);
+  const { place, permission, requestPreciseLocation, refreshReaderLocation } = useReaderPlace();
+  const utcOffsetSeconds = place?.utcOffsetSeconds ?? null;
+  const now = useLiveClock();
 
-  const [bsCursor, setBsCursor] = useState<MonthCursor>(() => ({ year: todayBs.getYear(), month: todayBs.getMonth() }));
+  const todayAd = adPartsAtOffset(now, utcOffsetSeconds);
+  const todayAdIso = todayAd.iso;
+  const todayBs = useMemo(
+    () => getBsDateAtOffset(new Date(`${todayAdIso}T12:00:00Z`), 0),
+    [todayAdIso],
+  );
+  const todayBsYear = todayBs.getYear();
+  const todayBsMonth = todayBs.getMonth();
+
+  const manualMonthRef = useRef(false);
+  const [bsCursor, setBsCursor] = useState<MonthCursor>(() => ({ year: todayBsYear, month: todayBsMonth }));
   const [adCursor, setAdCursor] = useState<MonthCursor>(() => ({ year: todayAd.year, month: todayAd.month }));
+
+  useEffect(() => {
+    if (manualMonthRef.current) return;
+    setBsCursor((prev) =>
+      prev.year === todayBsYear && prev.month === todayBsMonth
+        ? prev
+        : { year: todayBsYear, month: todayBsMonth },
+    );
+    setAdCursor((prev) =>
+      prev.year === todayAd.year && prev.month === todayAd.month
+        ? prev
+        : { year: todayAd.year, month: todayAd.month },
+    );
+  }, [todayBsYear, todayBsMonth, todayAd.year, todayAd.month]);
+
   const activeCursor = isNepali ? bsCursor : adCursor;
 
   const monthInfo = useMemo(() => {
@@ -100,6 +135,7 @@ export default function CalendarTabScreen() {
   }, [rangeInfo.data, isNepali]);
 
   const stepMonth = (delta: number) => {
+    manualMonthRef.current = true;
     if (isNepali) setBsCursor((prev) => shiftMonth(prev, delta));
     else setAdCursor((prev) => shiftMonth(prev, delta));
   };
@@ -114,16 +150,78 @@ export default function CalendarTabScreen() {
   const weekdays = isNepali ? WEEKDAYS_NP : WEEKDAYS_EN;
   const todayHeading = isNepali
     ? `${formatBsDate(todayBs, 'ne')} · ${nepaliWeekday(todayBs.getDay())}`
-    : `${formatAdDate(now)} · ${englishWeekday(todayAd.weekday)}`;
+    : `${formatAdDateAtOffset(now, utcOffsetSeconds)} · ${englishWeekday(todayAd.weekday)}`;
+  const clock = formatClockAtOffset(now, edition, utcOffsetSeconds);
+  const isDay = place?.weather?.isDay ?? clock.isDay;
+  const isAbroad = Boolean(place?.countryCode && place.countryCode !== 'np');
+  const tzLabel = isAbroad ? formatUtcOffsetLabel(place?.utcOffsetSeconds, place?.timeZoneAbbr) : '';
+  const liveTimeText = tzLabel ? `${clock.time} ${tzLabel}` : clock.time;
+  const placeName = place ? (isNepali ? place.name : place.nameEn) || null : null;
+  const weather = place?.weather ?? null;
+  const weatherDetails = [
+    weather?.feelsLikeC != null ? `${t('feelsLike')} ${temperatureLabel(weather.feelsLikeC, edition)}` : null,
+    weather?.humidity != null ? `${t('humidity')} ${humidityLabel(weather.humidity, edition)}` : null,
+    weather?.windSpeedKmh != null ? `${t('wind')} ${windSpeedLabel(weather.windSpeedKmh, edition)}` : null,
+  ].filter((part): part is string => Boolean(part));
+
+  const onPlacePress = () => {
+    if (permission === 'granted') {
+      void refreshReaderLocation();
+    } else {
+      void requestPreciseLocation();
+    }
+  };
 
   return (
     <ScrollView contentContainerStyle={[styles.scroll, { backgroundColor: colors.background }]}>
       {/* Today summary card */}
       <View style={[styles.todayCard, { borderColor: colors.brandBorder, backgroundColor: colors.brandSoft }]}>
-        <AppText variant="caption" style={[styles.todayKicker, { color: colors.brand }]}>
-          {t('todaysCalendar').toUpperCase()}
-        </AppText>
+        <View style={styles.todayTopRow}>
+          <AppText variant="caption" style={[styles.todayKicker, { color: colors.brand }]}>
+            {t('todaysCalendar').toUpperCase()}
+          </AppText>
+          <View style={styles.liveClockPill}>
+            <Ionicons
+              name={isDay ? 'sunny-outline' : 'moon-outline'}
+              size={13}
+              color={isDay ? colors.accent : colors.indigo}
+            />
+            <AppText variant="caption" style={styles.liveClockText}>
+              {liveTimeText}
+            </AppText>
+          </View>
+        </View>
         <AppText variant="heading">{todayHeading}</AppText>
+        <AppText variant="caption" tone="muted">
+          {isNepali ? formatAdDateAtOffset(now, utcOffsetSeconds) : formatBsDate(todayBs, 'en')}
+        </AppText>
+        {placeName || weather ? (
+          <View style={[styles.weatherBox, { borderTopColor: colors.brandBorder }]}>
+            {placeName ? (
+              <Pressable accessibilityRole="button" onPress={onPlacePress} style={styles.placeRow}>
+                <Ionicons name="location-outline" size={14} color={colors.brand} />
+                <AppText variant="label" style={styles.placeText} numberOfLines={1}>
+                  {placeName}
+                </AppText>
+              </Pressable>
+            ) : null}
+            {weather ? (
+              <View style={styles.weatherMeta}>
+                <View style={styles.weatherMainRow}>
+                  <Ionicons name={weatherIcon(weather.weatherCode, isDay)} size={15} color={colors.brand} />
+                  <AppText variant="label">
+                    {`${temperatureLabel(weather.temperatureC, edition)} · ${weatherLabel(weather.weatherCode, edition)}`}
+                  </AppText>
+                </View>
+                {weatherDetails.length > 0 ? (
+                  <AppText variant="caption" tone="muted">
+                    {weatherDetails.join(' · ')}
+                  </AppText>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
         {todayInfo.data?.tithi ? (
           <AppText variant="label" tone="muted">
             {todayInfo.data.tithi}
@@ -235,7 +333,15 @@ export default function CalendarTabScreen() {
 const styles = StyleSheet.create({
   scroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
   todayCard: { padding: spacing.lg, borderRadius: radius.md, borderWidth: 1, gap: spacing.xs },
+  todayTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   todayKicker: { fontWeight: '700', letterSpacing: 1 },
+  liveClockPill: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  liveClockText: { fontWeight: '700' },
+  weatherBox: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: spacing.xs, paddingTop: spacing.sm, gap: 4 },
+  placeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  placeText: { flexShrink: 1 },
+  weatherMeta: { gap: 2 },
+  weatherMainRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   navBtn: {
     width: 36,

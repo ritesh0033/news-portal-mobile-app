@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
 import { type SelectOption, SelectSheet } from '@/components/ui/SelectSheet';
 import { useCalendarDay } from '@/features/calendar/hooks';
+import { useReaderPlace } from '@/features/locations/hooks';
 import { useT } from '@/i18n';
-import { getTodayBs, localDigits, nepalAdParts } from '@/lib/format';
+import { adPartsAtOffset, getBsDateAtOffset, localDigits } from '@/lib/format';
 import {
   AD_MONTHS,
   BS_MONTHS,
@@ -28,9 +29,11 @@ export default function DateConverterScreen() {
   const t = useT();
   const edition = useEdition();
   const { colors } = useTheme();
+  const { place } = useReaderPlace();
+  const utcOffsetSeconds = place?.utcOffsetSeconds ?? null;
 
-  const initialBs = useMemo(() => getTodayBs(), []);
-  const initialAd = useMemo(() => nepalAdParts(), []);
+  const initialBs = useMemo(() => getBsDateAtOffset(new Date(), utcOffsetSeconds), [utcOffsetSeconds]);
+  const initialAd = useMemo(() => adPartsAtOffset(new Date(), utcOffsetSeconds), [utcOffsetSeconds]);
 
   const [direction, setDirection] = useState<Direction>('bs-to-ad');
   const [year, setYear] = useState<number>(() => initialBs.getYear());
@@ -68,8 +71,9 @@ export default function DateConverterScreen() {
   };
 
   const resetToday = () => {
-    const todayBs = getTodayBs();
-    const todayAd = nepalAdParts();
+    const now = new Date();
+    const todayBs = getBsDateAtOffset(now, utcOffsetSeconds);
+    const todayAd = adPartsAtOffset(now, utcOffsetSeconds);
     if (direction === 'bs-to-ad') {
       setYear(todayBs.getYear());
       setMonth(todayBs.getMonth());

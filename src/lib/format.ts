@@ -189,6 +189,35 @@ export function temperatureLabel(temperatureC: number, edition: Edition): string
   return `${localDigits(Math.round(temperatureC), edition)}°C`;
 }
 
+/** Rounded humidity formatted in the edition's digits (e.g. "62%" / "६२%"). */
+export function humidityLabel(humidity: number, edition: Edition): string {
+  return `${localDigits(Math.round(humidity), edition)}%`;
+}
+
+/** Wind speed formatted in km/h (e.g. "12 km/h" / "१२ कि.मि./घण्टा"). */
+export function windSpeedLabel(windSpeedKmh: number, edition: Edition): string {
+  const unit = edition === 'ne' ? 'कि.मि./घण्टा' : 'km/h';
+  return `${localDigits(Math.round(windSpeedKmh), edition)} ${unit}`;
+}
+
+/**
+ * Short timezone label without using `Intl` (e.g. "GMT", "BST", "EST", or "UTC+05:45").
+ */
+export function formatUtcOffsetLabel(
+  utcOffsetSeconds: number | null | undefined,
+  timeZoneAbbr?: string | null,
+): string {
+  const abbr = timeZoneAbbr?.trim() ?? '';
+  if (/^[A-Z]{2,5}$/.test(abbr)) return abbr;
+  if (utcOffsetSeconds == null || !Number.isFinite(utcOffsetSeconds)) return '';
+  if (utcOffsetSeconds === 0) return abbr.startsWith('GMT') ? 'GMT' : 'UTC';
+  const sign = utcOffsetSeconds >= 0 ? '+' : '-';
+  const abs = Math.abs(Math.round(utcOffsetSeconds));
+  const hours = Math.floor(abs / 3600);
+  const minutes = Math.floor((abs % 3600) / 60);
+  return `UTC${sign}${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}
+
 const WEEKDAYS_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEEKDAYS_LONG_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const NEPALI_WEEKDAYS = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहिबार', 'शुक्रबार', 'शनिबार'];

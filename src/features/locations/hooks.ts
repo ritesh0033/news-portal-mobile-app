@@ -1,7 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import type { SavedWard } from '@/stores/preferences.store';
-import { getReaderPlaceSnapshot, requestPreciseLocation, subscribeReaderPlace } from './place';
+import {
+  getReaderPlaceSnapshot,
+  refreshReaderLocation,
+  requestPreciseLocation,
+  subscribeReaderPlace,
+} from './place';
 import * as sources from './sources';
 
 /** Geography is near-static: cache for a day, keep for a week. Reads come from the offline
@@ -75,5 +80,5 @@ export async function resolveWard(wardId: number): Promise<SavedWard> {
  */
 export function useReaderPlace() {
   const snap = useSyncExternalStore(subscribeReaderPlace, getReaderPlaceSnapshot, getReaderPlaceSnapshot);
-  return { ...snap, requestPreciseLocation };
+  return { ...snap, requestPreciseLocation, refreshReaderLocation };
 }
