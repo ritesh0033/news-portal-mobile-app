@@ -35,6 +35,7 @@ export default function HistoryScreen() {
           empty={<EmptyState icon="time-outline" message={t('historyEmpty')} />}
           refreshing={false}
           onRefresh={() => void history.refetch()}
+          showFooter
         />
       )}
     </>

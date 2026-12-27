@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/api/query-client';
 import { AppGate } from '@/components/app/AppGate';
+import { AppStackHeader } from '@/components/layout/AppStackHeader';
 import { pruneIfDue } from '@/db/maintenance';
 import { runMigrations } from '@/db/migrations';
 import { syncLocationTreeIfDue } from '@/features/locations/sync';
@@ -108,7 +109,18 @@ export default function RootLayout() {
           <AppThemeProvider>
             <NavigationTheme>
               <AppGate>
-              <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+              <Stack
+                screenOptions={{
+                  headerBackButtonDisplayMode: 'minimal',
+                  header: ({ back, options, navigation }) => (
+                    <AppStackHeader
+                      title={typeof options.title === 'string' ? options.title : undefined}
+                      canGoBack={Boolean(back) || navigation.canGoBack()}
+                      onBack={() => navigation.goBack()}
+                      right={options.headerRight?.({ canGoBack: Boolean(back) || navigation.canGoBack() })}
+                    />
+                  ),
+                }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="(onboarding)" options={{ headerShown: false, gestureEnabled: false }} />
                 <Stack.Screen name="(auth)" options={{ headerShown: false, presentation: 'modal' }} />

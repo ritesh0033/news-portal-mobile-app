@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { authorName } from '@/components/news/byline';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -54,6 +55,7 @@ export default function CommentsScreen() {
           keyExtractor={(c) => String(c.id)}
           contentContainerStyle={styles.list}
           ListEmptyComponent={<EmptyState icon="chatbubbles-outline" message={t('noComments')} />}
+          ListFooterComponent={<SiteFooter />}
           onEndReached={() => {
             if (comments.hasNextPage && !comments.isFetchingNextPage) comments.fetchNextPage();
           }}
@@ -92,8 +94,8 @@ export default function CommentsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  list: { padding: spacing.lg, gap: spacing.md, flexGrow: 1 },
-  comment: { gap: spacing.xs, paddingBottom: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  list: { paddingTop: spacing.lg, gap: spacing.md, flexGrow: 1 },
+  comment: { gap: spacing.xs, paddingBottom: spacing.md, marginHorizontal: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth },
   composer: { padding: spacing.md, gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-end' },
   input: { flex: 1 },

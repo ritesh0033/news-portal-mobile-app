@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { AppNoticeBanner } from '@/components/app/AppNoticeBanner';
 import { HomeCalendarBar } from '@/components/calendar/HomeCalendarBar';
-import { HomeHeader } from '@/components/layout/HomeHeader';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { MediaSlider } from '@/components/media/MediaSlider';
 import { PhotoOfTheDayCard } from '@/components/media/PhotoOfTheDayCard';
 import { BreakingBar } from '@/components/news/BreakingBar';
@@ -61,7 +61,6 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <HomeHeader />
       <OfflineBanner />
 
       <ScrollView
@@ -89,6 +88,8 @@ export default function HomeScreen() {
         <MediaSlider items={latestMedia} />
 
         {photo ? <PhotoOfTheDayCard photo={photo} variant="section" /> : null}
+
+        <SiteFooter />
       </ScrollView>
     </View>
   );
@@ -97,5 +98,5 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   topBand: { paddingTop: spacing.xs },
-  scrollContent: { paddingBottom: spacing.xxl + spacing.lg },
+  scrollContent: { paddingBottom: 0 },
 });

@@ -1,7 +1,8 @@
 import { Stack } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
@@ -37,19 +38,22 @@ export default function FeedbackScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <Stack.Screen options={{ title: t('sendFeedback') }} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <AppText tone="muted">{t('feedbackHint')}</AppText>
-        <TextField label={t('nameOptional')} value={name} onChangeText={setName} maxLength={150} />
-        <TextField
-          label={t('emailOptional')}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-        />
-        <TextField label={t('message')} value={message} onChangeText={setMessage} multiline textAlignVertical="top" style={styles.message} />
-        {notice ? <AppText tone="muted">{notice}</AppText> : null}
-        <Button title={t('send')} onPress={send} loading={submit.isPending} />
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <View style={styles.content}>
+          <AppText tone="muted">{t('feedbackHint')}</AppText>
+          <TextField label={t('nameOptional')} value={name} onChangeText={setName} maxLength={150} />
+          <TextField
+            label={t('emailOptional')}
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+          />
+          <TextField label={t('message')} value={message} onChangeText={setMessage} multiline textAlignVertical="top" style={styles.message} />
+          {notice ? <AppText tone="muted">{notice}</AppText> : null}
+          <Button title={t('send')} onPress={send} loading={submit.isPending} />
+        </View>
+        <SiteFooter />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -57,6 +61,7 @@ export default function FeedbackScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
   content: { padding: spacing.lg, gap: spacing.md },
   message: { minHeight: 140, paddingTop: spacing.sm },
 });

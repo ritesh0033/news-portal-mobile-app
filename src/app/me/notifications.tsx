@@ -1,6 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
@@ -67,6 +68,7 @@ export default function NotificationsScreen() {
             <EmptyState icon="notifications-outline" message={t('notificationsEmpty')} />
           )
         }
+        ListFooterComponent={<SiteFooter />}
         onEndReached={() => {
           if (notifications.hasNextPage && !notifications.isFetchingNextPage) notifications.fetchNextPage();
         }}
@@ -77,7 +79,7 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, padding: spacing.xl, gap: spacing.md },
-  list: { flexGrow: 1, paddingBottom: spacing.xxl },
+  list: { flexGrow: 1 },
   item: { gap: spacing.xs, padding: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dot: { width: 8, height: 8, borderRadius: 4 },

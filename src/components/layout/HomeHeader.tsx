@@ -59,10 +59,11 @@ export function HomeHeader() {
   const now = useLiveClock();
   const reopenMoreRef = useRef(false);
   const leftHomeRef = useRef(false);
+  const originPathnameRef = useRef(pathname);
 
   useEffect(() => {
     if (!reopenMoreRef.current) return;
-    if (pathname !== '/' || !isFocused) {
+    if (pathname !== originPathnameRef.current || !isFocused) {
       leftHomeRef.current = true;
       return;
     }
@@ -80,6 +81,7 @@ export function HomeHeader() {
   };
 
   const leaveFromMore = () => {
+    originPathnameRef.current = pathname;
     reopenMoreRef.current = true;
     leftHomeRef.current = false;
     setMoreOpen(false);
