@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PhotoOfTheDayCard } from '@/components/media/PhotoOfTheDayCard';
 import { authorName } from '@/components/news/byline';
 import { AppText } from '@/components/ui/AppText';
@@ -89,12 +90,13 @@ export default function PhotoDetailScreen() {
           ))
         )}
       </View>
+      <SiteFooter />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.xxl },
+  scroll: { flexGrow: 1 },
   commentsSection: { padding: spacing.lg, gap: spacing.md },
   composer: { gap: spacing.sm },
   commentCard: { padding: spacing.md, borderRadius: radius.md, gap: spacing.xs },

@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Chips } from '@/components/ui/Chips';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
@@ -108,6 +109,7 @@ export default function GoldSilverScreen() {
               colors={[colors.primary]}
             />
           }>
+          <View style={styles.content}>
           {/* Today's rates summary */}
           <View style={styles.metaRow}>
             <AppText variant="caption" tone="muted">
@@ -300,6 +302,8 @@ export default function GoldSilverScreen() {
               ))}
             </View>
           ) : null}
+          </View>
+          <SiteFooter />
         </ScrollView>
       )}
     </View>
@@ -308,7 +312,8 @@ export default function GoldSilverScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  scroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { padding: spacing.lg, gap: spacing.lg },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rateGrid: { gap: spacing.sm },
   rateCard: {

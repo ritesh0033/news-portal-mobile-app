@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PhotoOfTheDayCard } from '@/components/media/PhotoOfTheDayCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { usePhotoArchive } from '@/features/media/hooks';
@@ -28,6 +29,7 @@ export default function PhotoArchiveScreen() {
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={styles.list}
           ListEmptyComponent={<EmptyState icon="image-outline" message={t('noPhotosYet')} />}
+          ListFooterComponent={<SiteFooter />}
           onEndReached={() => {
             if (archive.hasNextPage && !archive.isFetchingNextPage) archive.fetchNextPage();
           }}
@@ -40,5 +42,5 @@ export default function PhotoArchiveScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  list: { paddingBottom: spacing.xxl, gap: spacing.lg, flexGrow: 1 },
+  list: { gap: spacing.lg, flexGrow: 1 },
 });

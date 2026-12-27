@@ -100,6 +100,7 @@ export default function CategoryScreen() {
           }}
           loadingMore={feed.isFetchingNextPage}
           loadMoreFailed={feed.isFetchNextPageError}
+          showFooter
         />
       )}
     </View>

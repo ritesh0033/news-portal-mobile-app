@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { Segmented } from '@/components/ui/Segmented';
@@ -99,6 +100,7 @@ export default function ForexScreen() {
               colors={[colors.primary]}
             />
           }>
+          <View style={styles.content}>
           {/* Currency Calculator */}
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeader}>
@@ -264,6 +266,8 @@ export default function ForexScreen() {
               );
             })}
           </View>
+          </View>
+          <SiteFooter />
         </ScrollView>
       )}
     </View>
@@ -272,7 +276,8 @@ export default function ForexScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  scroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { padding: spacing.lg, gap: spacing.lg },
   card: { padding: spacing.lg, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, gap: spacing.md },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pairRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },

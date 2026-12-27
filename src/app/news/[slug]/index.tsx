@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { apiErrorMessage, isNotFound } from '@/api/errors';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleBody } from '@/components/news/ArticleBody';
 import { authorName } from '@/components/news/byline';
 import { RelatedNewsSection } from '@/components/news/RelatedNewsSection';
@@ -187,13 +188,15 @@ export default function ArticleScreen() {
         <AdSlot slot="article_bottom" />
 
         <RelatedNewsSection items={related} />
+
+        <SiteFooter />
       </ScrollView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.xxl },
+  scroll: { paddingBottom: 0 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.md },
   section: {
     marginHorizontal: spacing.lg,

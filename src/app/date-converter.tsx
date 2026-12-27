@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
 import { type SelectOption, SelectSheet } from '@/components/ui/SelectSheet';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { useCalendarDay } from '@/features/calendar/hooks';
 import { useReaderPlace } from '@/features/locations/hooks';
 import { useT } from '@/i18n';
@@ -133,6 +134,7 @@ export default function DateConverterScreen() {
       <Stack.Screen options={{ title: t('dateConverter') }} />
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.content}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.topRow}>
             <View style={styles.segWrap}>
@@ -255,6 +257,8 @@ export default function DateConverterScreen() {
             <AppText tone="primary">{t('invalidDate')}</AppText>
           </View>
         )}
+        </View>
+        <SiteFooter />
       </ScrollView>
     </View>
   );
@@ -262,7 +266,8 @@ export default function DateConverterScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  scroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { padding: spacing.lg, gap: spacing.lg },
   card: { padding: spacing.lg, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, gap: spacing.md },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   segWrap: { flex: 1 },

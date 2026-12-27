@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Segmented } from '@/components/ui/Segmented';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
@@ -45,13 +46,16 @@ export default function RashifalScreen() {
           keyExtractor={(s) => s.sign}
           contentContainerStyle={styles.list}
           ListEmptyComponent={<EmptyState icon="moon-outline" message={t('rashifalEmpty')} />}
+          ListFooterComponent={<SiteFooter />}
           renderItem={({ item }) => {
             const reading = bySign.get(item.sign);
             return (
-              <View style={[styles.card, { backgroundColor: colors.surface }]}>
-                <AppText variant="subheading">{pick(item.name, item.name_np, edition)}</AppText>
-                {/* English text can be blank (it comes from a live API); fall back to Nepali. */}
-                <AppText>{reading ? pick(reading.prediction_en, reading.prediction_np, edition) || reading.prediction_np : ''}</AppText>
+              <View style={[styles.cardWrap, { paddingHorizontal: spacing.lg }]}>
+                <View style={[styles.card, { backgroundColor: colors.surface }]}>
+                  <AppText variant="subheading">{pick(item.name, item.name_np, edition)}</AppText>
+                  {/* English text can be blank (it comes from a live API); fall back to Nepali. */}
+                  <AppText>{reading ? pick(reading.prediction_en, reading.prediction_np, edition) || reading.prediction_np : ''}</AppText>
+                </View>
               </View>
             );
           }}
@@ -64,6 +68,7 @@ export default function RashifalScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   tabs: { padding: spacing.lg, paddingBottom: spacing.sm },
-  list: { padding: spacing.lg, gap: spacing.md, flexGrow: 1 },
+  list: { paddingTop: spacing.lg, gap: spacing.md, flexGrow: 1 },
+  cardWrap: {},
   card: { padding: spacing.lg, borderRadius: radius.lg, gap: spacing.xs },
 });

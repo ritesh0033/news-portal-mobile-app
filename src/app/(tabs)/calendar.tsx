@@ -4,6 +4,7 @@ import NepaliDate from 'nepali-datetime';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { weatherIcon } from '@/components/locations/weather-icon';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { useCalendarDay, useCalendarDays } from '@/features/calendar/hooks';
@@ -174,6 +175,7 @@ export default function CalendarTabScreen() {
 
   return (
     <ScrollView contentContainerStyle={[styles.scroll, { backgroundColor: colors.background }]}>
+      <View style={styles.inner}>
       {/* Today summary card */}
       <View style={[styles.todayCard, { borderColor: colors.brandBorder, backgroundColor: colors.brandSoft }]}>
         <View style={styles.todayTopRow}>
@@ -326,12 +328,15 @@ export default function CalendarTabScreen() {
           ))
         )}
       </View>
+      </View>
+      <SiteFooter />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
+  scroll: { flexGrow: 1 },
+  inner: { padding: spacing.lg, gap: spacing.lg },
   todayCard: { padding: spacing.lg, borderRadius: radius.md, borderWidth: 1, gap: spacing.xs },
   todayTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   todayKicker: { fontWeight: '700', letterSpacing: 1 },

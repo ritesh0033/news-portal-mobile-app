@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Segmented } from '@/components/ui/Segmented';
 import { TextField } from '@/components/ui/TextField';
@@ -35,6 +36,7 @@ export default function VatCalculatorScreen() {
       <Stack.Screen options={{ title: t('vatCalculator') }} />
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.content}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.cardHeader}>
             <Ionicons name="receipt-outline" size={20} color={colors.primary} />
@@ -97,6 +99,8 @@ export default function VatCalculatorScreen() {
             </AppText>
           </View>
         </View>
+        </View>
+        <SiteFooter />
       </ScrollView>
     </View>
   );
@@ -104,7 +108,8 @@ export default function VatCalculatorScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  scroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { padding: spacing.lg, gap: spacing.lg },
   card: {
     padding: spacing.lg,
     borderRadius: radius.lg,

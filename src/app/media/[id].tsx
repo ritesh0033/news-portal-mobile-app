@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
@@ -64,12 +65,13 @@ export default function MediaDetailScreen() {
           />
         ) : null}
       </View>
+      <SiteFooter />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.xxl },
+  scroll: { flexGrow: 1 },
   cover: { width: '100%', aspectRatio: 16 / 9 },
   content: { padding: spacing.lg, gap: spacing.md, borderRadius: radius.md },
   type: { fontWeight: '700', letterSpacing: 0.8 },

@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { Stack } from 'expo-router';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { ListRow } from '@/components/ui/ListRow';
 import { ErrorState, LoadingState } from '@/components/ui/States';
@@ -24,25 +25,29 @@ export default function AboutScreen() {
   const logo = (dark && d.logo_dark) || d.logo;
   const address = [pick(d.address, d.address_np, edition), pick(d.location, d.location_np, edition)].filter(Boolean).join(', ');
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={styles.scroll}>
       <Stack.Screen options={{ title: t('about') }} />
-      {logo ? <Image source={logo} style={styles.logo} contentFit="contain" /> : null}
-      <AppText variant="heading" style={styles.center}>
-        {pick(d.name, d.name_np, edition) || t('appName')}
-      </AppText>
-      {pick(d.tagline, d.tagline_np, edition) ? (
-        <AppText tone="muted" style={styles.center}>
-          {pick(d.tagline, d.tagline_np, edition)}
+      <View style={styles.content}>
+        {logo ? <Image source={logo} style={styles.logo} contentFit="contain" /> : null}
+        <AppText variant="heading" style={styles.center}>
+          {pick(d.name, d.name_np, edition) || t('appName')}
         </AppText>
-      ) : null}
-      {address ? <ListRow icon="location-outline" title={t('address')} value={address} /> : null}
-      {d.phone ? <ListRow icon="call-outline" title={t('phoneLabel')} value={d.phone} /> : null}
-      {d.email ? <ListRow icon="mail-outline" title={t('email')} value={d.email} /> : null}
+        {pick(d.tagline, d.tagline_np, edition) ? (
+          <AppText tone="muted" style={styles.center}>
+            {pick(d.tagline, d.tagline_np, edition)}
+          </AppText>
+        ) : null}
+        {address ? <ListRow icon="location-outline" title={t('address')} value={address} /> : null}
+        {d.phone ? <ListRow icon="call-outline" title={t('phoneLabel')} value={d.phone} /> : null}
+        {d.email ? <ListRow icon="mail-outline" title={t('email')} value={d.email} /> : null}
+      </View>
+      <SiteFooter />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
   content: { paddingVertical: spacing.xl, gap: spacing.sm },
   logo: { height: 64, marginHorizontal: spacing.xl },
   center: { textAlign: 'center', paddingHorizontal: spacing.lg },
