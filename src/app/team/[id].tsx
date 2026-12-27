@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { BrandGradientBar } from '@/components/layout/BrandGradientBar';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { MemberAvatar } from '@/components/team/MemberAvatar';
 import { AppText } from '@/components/ui/AppText';
 import { ErrorState, LoadingState } from '@/components/ui/States';
@@ -50,8 +51,9 @@ export default function TeamMemberScreen() {
   const links = safeSocialLinks(m.social_links);
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={styles.scroll}>
       <Stack.Screen options={{ title: name }} />
+      <View style={styles.content}>
       <View
         style={[
           styles.card,
@@ -104,14 +106,16 @@ export default function TeamMemberScreen() {
           </View>
         ) : null}
       </View>
+      </View>
+      <SiteFooter />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: { flexGrow: 1 },
   content: {
     padding: spacing.lg,
-    paddingBottom: spacing.xxl,
   },
   card: {
     borderRadius: radius.lg,

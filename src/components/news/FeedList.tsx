@@ -2,6 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useMemo, type ReactElement } from 'react';
 import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { FEED_AD_EVERY } from '@/config/constants';
 import type { NewsListItem } from '@/features/news/types';
@@ -24,6 +25,8 @@ interface Props {
   hero?: boolean;
   /** Insert `home_side` ads every FEED_AD_EVERY stories. */
   withAds?: boolean;
+  /** Render the website-style dark footer at the bottom of the list. */
+  showFooter?: boolean;
 }
 
 /** A recycled list of stories with optional hero, inline ads, pull-to-refresh and paging. */
@@ -38,6 +41,7 @@ export function FeedList({
   onRefresh,
   hero = true,
   withAds = false,
+  showFooter = false,
 }: Props) {
   const t = useT();
   const { colors } = useTheme();
@@ -66,13 +70,16 @@ export function FeedList({
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
       ListFooterComponent={
-        <View style={styles.footer}>
-          {loadingMore ? <ActivityIndicator color={colors.primary} /> : null}
-          {loadMoreFailed ? (
-            <AppText variant="caption" tone="muted">
-              {t('loadMoreFailed')}
-            </AppText>
-          ) : null}
+        <View>
+          <View style={styles.footer}>
+            {loadingMore ? <ActivityIndicator color={colors.primary} /> : null}
+            {loadMoreFailed ? (
+              <AppText variant="caption" tone="muted">
+                {t('loadMoreFailed')}
+              </AppText>
+            ) : null}
+          </View>
+          {showFooter ? <SiteFooter /> : null}
         </View>
       }
       onEndReached={onEndReached}

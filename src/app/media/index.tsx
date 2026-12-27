@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { MediaCard } from '@/components/media/MediaCard';
 import { AppText } from '@/components/ui/AppText';
 import { Segmented } from '@/components/ui/Segmented';
@@ -133,6 +134,7 @@ export default function MediaIndexScreen() {
         <ErrorState message={apiErrorMessage(activeQuery.error, edition)} onRetry={() => activeQuery.refetch()} />
       ) : isAll ? (
         <ScrollView contentContainerStyle={styles.sectionsScroll} showsVerticalScrollIndicator={false}>
+          <View style={styles.sectionsInner}>
           {SECTION_META.map((sec) => {
             const secItems = getSectionItems(sec.type);
             if (sec.hideWhenEmpty && secItems.length === 0) return null;
@@ -147,6 +149,8 @@ export default function MediaIndexScreen() {
               />
             );
           })}
+          </View>
+          <SiteFooter />
         </ScrollView>
       ) : (
         <FlatList
@@ -165,7 +169,12 @@ export default function MediaIndexScreen() {
               }
             />
           }
-          renderItem={({ item }) => <MediaCard item={item} />}
+          ListFooterComponent={<SiteFooter />}
+          renderItem={({ item }) => (
+            <View style={styles.filteredItem}>
+              <MediaCard item={item} />
+            </View>
+          )}
         />
       )}
     </View>
@@ -176,8 +185,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   tabs: { padding: spacing.lg, paddingBottom: spacing.sm },
   sectionsScroll: {
+    flexGrow: 1,
+  },
+  sectionsInner: {
     paddingVertical: spacing.sm,
-    paddingBottom: spacing.xxl,
     gap: spacing.xl,
   },
   section: {
@@ -228,5 +239,8 @@ const styles = StyleSheet.create({
   emptyText: {
     flex: 1,
   },
-  list: { padding: spacing.lg, gap: spacing.lg, flexGrow: 1 },
+  filteredItem: {
+    paddingHorizontal: spacing.lg,
+  },
+  list: { paddingTop: spacing.lg, gap: spacing.lg, flexGrow: 1 },
 });

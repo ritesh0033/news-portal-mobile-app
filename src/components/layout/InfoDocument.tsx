@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { useCompanyDetails } from '@/features/feedback/hooks';
 import { useT } from '@/i18n';
@@ -29,26 +30,30 @@ export function InfoDocument({
   const orgName = company ? pick(company.name, company.name_np, edition) || t('appName') : t('appName');
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={styles.scroll}>
       <Stack.Screen options={{ title }} />
-      <AppText variant="heading">{orgName}</AppText>
-      <AppText tone="muted">{intro}</AppText>
-      {sections.map((section) => (
-        <View key={section.title} style={[styles.card, { backgroundColor: colors.surface }]}>
-          <AppText variant="subheading">{section.title}</AppText>
-          <AppText tone="muted">{section.body}</AppText>
-        </View>
-      ))}
-      {company?.email ? (
-        <AppText variant="caption" tone="faint">
-          {`${t('email')}: ${company.email}`}
-        </AppText>
-      ) : null}
+      <View style={styles.content}>
+        <AppText variant="heading">{orgName}</AppText>
+        <AppText tone="muted">{intro}</AppText>
+        {sections.map((section) => (
+          <View key={section.title} style={[styles.card, { backgroundColor: colors.surface }]}>
+            <AppText variant="subheading">{section.title}</AppText>
+            <AppText tone="muted">{section.body}</AppText>
+          </View>
+        ))}
+        {company?.email ? (
+          <AppText variant="caption" tone="faint">
+            {`${t('email')}: ${company.email}`}
+          </AppText>
+        ) : null}
+      </View>
+      <SiteFooter />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { padding: spacing.lg, gap: spacing.md },
   card: { padding: spacing.lg, borderRadius: radius.md, gap: spacing.xs },
 });

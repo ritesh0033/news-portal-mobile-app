@@ -1,6 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { TeamMemberCard } from '@/components/team/TeamMemberCard';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -132,6 +133,8 @@ export default function TeamScreen() {
             style={styles.ctaButton}
           />
         </View>
+
+        <SiteFooter />
       </ScrollView>
     </>
   );
@@ -140,7 +143,6 @@ export default function TeamScreen() {
 const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
-    paddingBottom: spacing.xl,
   },
   hero: {
     paddingHorizontal: spacing.lg,

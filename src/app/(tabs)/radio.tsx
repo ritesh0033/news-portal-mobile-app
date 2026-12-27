@@ -13,6 +13,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { useMediaList } from '@/features/media/hooks';
 import { useT } from '@/i18n';
@@ -201,6 +202,7 @@ export default function RadioTabScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.scroll}
       showsVerticalScrollIndicator={false}>
+      <View style={styles.inner}>
       {/* Live Broadcast Hero Card */}
       <LinearGradient
         colors={heroColors}
@@ -431,6 +433,8 @@ export default function RadioTabScreen() {
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
       </Pressable>
+      </View>
+      <SiteFooter />
     </ScrollView>
   );
 }
@@ -438,8 +442,9 @@ export default function RadioTabScreen() {
 const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
+  },
+  inner: {
     padding: spacing.md,
-    paddingBottom: spacing.xxl,
     gap: spacing.lg,
   },
   heroCard: {

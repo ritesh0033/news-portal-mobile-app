@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { BannerCarousel } from '@/components/news/BannerCarousel';
 import { BlogSection } from '@/components/news/BlogSection';
 import { CategoryRow } from '@/components/news/CategoryRow';
@@ -77,6 +78,7 @@ function LatestNewsView() {
         onRefresh={() => void onRefresh()}
         hero
         withAds
+        showFooter
       />
     </View>
   );
@@ -132,6 +134,7 @@ function InternationalNewsView() {
         onRefresh={() => void onRefresh()}
         hero
         withAds
+        showFooter
       />
     </View>
   );
@@ -179,6 +182,7 @@ function TrendingNewsView() {
         onRefresh={() => void onRefresh()}
         hero
         withAds
+        showFooter
       />
     </View>
   );
@@ -307,6 +311,8 @@ export default function CategoriesScreen() {
         {wideCategories.map((category) => (
           <CategoryRow key={category.id} category={category} columns={4} />
         ))}
+
+        <SiteFooter />
       </ScrollView>
     </View>
   );
@@ -315,5 +321,5 @@ export default function CategoriesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   topBand: { paddingTop: spacing.sm },
-  scrollContent: { paddingBottom: spacing.xxl + spacing.lg },
+  scrollContent: { paddingBottom: 0 },
 });
