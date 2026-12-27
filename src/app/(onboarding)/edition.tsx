@@ -3,20 +3,23 @@ import { Image } from 'expo-image';
 import { getLocales } from 'expo-localization';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandGradientBar } from '@/components/layout/BrandGradientBar';
+import { weatherIcon } from '@/components/locations/weather-icon';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { useReaderPlace } from '@/features/locations/hooks';
+import { useLiveClock } from '@/hooks/useLiveClock';
 import { translate } from '@/i18n';
 import type { Edition } from '@/lib/edition';
 import {
   formatBsDate,
-  formatHeaderAdDate,
-  formatHeaderClock,
-  getTodayBs,
+  formatClockAtOffset,
+  formatHeaderAdDateAtOffset,
+  formatUtcOffsetLabel,
+  getBsDateAtOffset,
   pick,
   temperatureLabel,
   weatherLabel,
@@ -29,8 +32,6 @@ const BG_DARK = require('../../../assets/images/edition-bg-dark.jpg');
 const LOGO_LIGHT = require('../../../assets/images/logo-national-press.png');
 const LOGO_DARK = require('../../../assets/images/logo-national-press-dark.png');
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
 const OPTIONS: { value: Edition; badge: string; title: string; subtitle: string }[] = [
   { value: 'ne', badge: 'ने', title: 'नेपाली', subtitle: 'नेपाली संस्करण' },
   { value: 'en', badge: 'En', title: 'English', subtitle: 'English edition' },
@@ -42,16 +43,6 @@ function suggestedEdition(): Edition {
   return codes.includes('ne') || !codes.includes('en') ? 'ne' : 'en';
 }
 
-function weatherIcon(code: number, isDay: boolean): IconName {
-  if (code === 0) return isDay ? 'sunny-outline' : 'moon-outline';
-  if (code >= 1 && code <= 3) return isDay ? 'partly-sunny-outline' : 'cloudy-night-outline';
-  if (code === 45 || code === 48) return 'cloudy-outline';
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rainy-outline';
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow-outline';
-  if (code >= 95) return 'thunderstorm-outline';
-  return 'partly-sunny-outline';
-}
-
 export default function EditionScreen() {
   const router = useRouter();
   const { dark, colors } = useTheme();
@@ -60,18 +51,21 @@ export default function EditionScreen() {
   const completeOnboarding = usePreferencesStore((s) => s.completeOnboarding);
   const [choice, setChoice] = useState<Edition>(() => usePreferencesStore.getState().edition ?? suggestedEdition());
   const { place } = useReaderPlace();
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useLiveClock();
 
   const isWide = width >= 560;
   const isCompact = height < 680;
 
-  const dateLabel = choice === 'ne' ? formatBsDate(getTodayBs(), 'ne') : formatHeaderAdDate(now);
-  const clock = formatHeaderClock(now, choice);
+  const utcOffsetSeconds = place?.utcOffsetSeconds ?? null;
+  const dateLabel =
+    choice === 'ne'
+      ? formatBsDate(getBsDateAtOffset(now, utcOffsetSeconds), 'ne')
+      : formatHeaderAdDateAtOffset(now, utcOffsetSeconds);
+  const clock = formatClockAtOffset(now, choice, utcOffsetSeconds);
+  const isDay = place?.weather?.isDay ?? clock.isDay;
+  const isAbroad = Boolean(place?.countryCode && place.countryCode !== 'np');
+  const tzLabel = isAbroad ? formatUtcOffsetLabel(place?.utcOffsetSeconds, place?.timeZoneAbbr) : '';
+  const clockText = tzLabel ? `${clock.time} ${tzLabel}` : clock.time;
   const placeName = place ? pick(place.nameEn, place.name, choice) : '';
   const tempText = place?.weather ? temperatureLabel(place.weather.temperatureC, choice) : null;
   const conditionText = place?.weather ? weatherLabel(place.weather.weatherCode, choice) : null;
@@ -155,12 +149,12 @@ export default function EditionScreen() {
 
                   <View style={styles.metaItem}>
                     <Ionicons
-                      name={clock.isDay ? 'sunny-outline' : 'moon-outline'}
+                      name={isDay ? 'sunny-outline' : 'moon-outline'}
                       size={15}
-                      color={clock.isDay ? colors.accent : colors.indigo}
+                      color={isDay ? colors.accent : colors.indigo}
                     />
                     <AppText variant="caption" tone="muted" style={styles.metaText} numberOfLines={1}>
-                      {clock.time}
+                      {clockText}
                     </AppText>
                   </View>
                 </View>
@@ -183,7 +177,7 @@ export default function EditionScreen() {
                       {tempText && place?.weather ? (
                         <View style={styles.metaItem}>
                           <Ionicons
-                            name={weatherIcon(place.weather.weatherCode, clock.isDay)}
+                            name={weatherIcon(place.weather.weatherCode, isDay)}
                             size={15}
                             color={colors.primary}
                           />

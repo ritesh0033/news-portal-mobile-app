@@ -3,9 +3,11 @@ import { useRouter } from 'expo-router';
 import NepaliDate from 'nepali-datetime';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { weatherIcon } from '@/components/locations/weather-icon';
 import { AppText } from '@/components/ui/AppText';
 import { useCalendarDay, useCalendarDays } from '@/features/calendar/hooks';
 import { useReaderPlace } from '@/features/locations/hooks';
+import { useLiveClock } from '@/hooks/useLiveClock';
 import { useT } from '@/i18n';
 import {
   adPartsAtOffset,
@@ -15,6 +17,7 @@ import {
   formatBsDate,
   formatClockAtOffset,
   formatDayDateShortAtOffset,
+  formatUtcOffsetLabel,
   getBsDateAtOffset,
   nepaliWeekday,
   temperatureLabel,
@@ -61,14 +64,9 @@ export function HomeCalendarBar() {
   const { colors } = useTheme();
   const isNepali = edition === 'ne';
 
-  const { place, permission, requestPreciseLocation } = useReaderPlace();
+  const { place, permission, requestPreciseLocation, refreshReaderLocation } = useReaderPlace();
   const utcOffsetSeconds = place?.utcOffsetSeconds ?? null;
-
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useLiveClock();
 
   const todayAd = adPartsAtOffset(now, utcOffsetSeconds);
   const todayAdIso = todayAd.iso;
@@ -168,13 +166,24 @@ export function HomeCalendarBar() {
     ? formatAdDateAtOffset(now, utcOffsetSeconds)
     : formatBsDate(todayBs, 'en');
   const detailLine = [todayInfo?.tithi, todayInfo?.event].filter(Boolean).join(' · ');
-  const { time: liveTime } = formatClockAtOffset(now, edition, utcOffsetSeconds);
-  const placeName = place ? (isNepali ? place.name : place.nameEn) : null;
+  const clock = formatClockAtOffset(now, edition, utcOffsetSeconds);
+  const isDay = place?.weather?.isDay ?? clock.isDay;
+  const isAbroad = Boolean(place?.countryCode && place.countryCode !== 'np');
+  const tzLabel = isAbroad ? formatUtcOffsetLabel(place?.utcOffsetSeconds, place?.timeZoneAbbr) : '';
+  const liveTime = tzLabel ? `${clock.time} ${tzLabel}` : clock.time;
+  const placeName = place ? (isNepali ? place.name : place.nameEn) || null : null;
   const weatherLine = place?.weather
     ? `${temperatureLabel(place.weather.temperatureC, edition)} · ${weatherLabel(place.weather.weatherCode, edition)}`
     : null;
 
   const openFullCalendar = () => router.push('/(tabs)/calendar');
+  const onPlacePress = () => {
+    if (permission === 'granted') {
+      void refreshReaderLocation();
+    } else {
+      void requestPreciseLocation();
+    }
+  };
 
   return (
     <View style={styles.row}>
@@ -184,8 +193,7 @@ export function HomeCalendarBar() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={placeName}
-            disabled={permission === 'granted'}
-            onPress={() => void requestPreciseLocation()}
+            onPress={onPlacePress}
             style={styles.metaRow}>
             <Ionicons name="location-outline" size={11} color={colors.brand} />
             <AppText style={[styles.placeText, { color: colors.text }]} numberOfLines={1}>
@@ -194,9 +202,13 @@ export function HomeCalendarBar() {
           </Pressable>
         ) : null}
 
-        {weatherLine ? (
+        {weatherLine && place?.weather ? (
           <View style={styles.metaRow}>
-            <Ionicons name="partly-sunny-outline" size={11} color={colors.textMuted} />
+            <Ionicons
+              name={weatherIcon(place.weather.weatherCode, isDay)}
+              size={11}
+              color={colors.textMuted}
+            />
             <AppText style={[styles.tempText, { color: colors.textMuted }]} numberOfLines={1}>
               {weatherLine}
             </AppText>

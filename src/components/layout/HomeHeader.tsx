@@ -6,16 +6,19 @@ import { Alert, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { weatherIcon } from '@/components/locations/weather-icon';
 import { useCompanyDetails } from '@/features/feedback/hooks';
 import { useReaderPlace } from '@/features/locations/hooks';
 import { useCategories } from '@/features/news/hooks';
 import { orderBySections } from '@/features/news/ranking';
 import { useUnreadNotificationsCount } from '@/features/notifications/hooks';
+import { useLiveClock } from '@/hooks/useLiveClock';
 import { useT } from '@/i18n';
 import {
   formatBsDate,
   formatClockAtOffset,
   formatHeaderAdDateAtOffset,
+  formatUtcOffsetLabel,
   getBsDateAtOffset,
   localDigits,
   pick,
@@ -47,20 +50,15 @@ export function HomeHeader() {
   const { dark, colors } = useTheme();
   const { data: company } = useCompanyDetails();
   const { data: categories } = useCategories();
-  const { place, permission, requestPreciseLocation } = useReaderPlace();
+  const { place, permission, requestPreciseLocation, refreshReaderLocation } = useReaderPlace();
   const unreadCount = useUnreadNotificationsCount();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [now, setNow] = useState(() => new Date());
+  const now = useLiveClock();
   const reopenMoreRef = useRef(false);
   const leftHomeRef = useRef(false);
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     if (!reopenMoreRef.current) return;
@@ -97,6 +95,10 @@ export function HomeHeader() {
       ? formatBsDate(getBsDateAtOffset(now, utcOffsetSeconds), 'ne')
       : formatHeaderAdDateAtOffset(now, utcOffsetSeconds);
   const clock = formatClockAtOffset(now, edition, utcOffsetSeconds);
+  const isDay = place?.weather?.isDay ?? clock.isDay;
+  const isAbroad = Boolean(place?.countryCode && place.countryCode !== 'np');
+  const tzLabel = isAbroad ? formatUtcOffsetLabel(place?.utcOffsetSeconds, place?.timeZoneAbbr) : '';
+  const clockText = tzLabel ? `${clock.time} ${tzLabel}` : clock.time;
   const tempText = place?.weather ? temperatureLabel(place.weather.temperatureC, edition) : null;
 
   const targetEdition = edition === 'en' ? 'ne' : 'en';
@@ -104,6 +106,10 @@ export function HomeHeader() {
   const visibleCategories = orderBySections(categories ?? []).filter((c) => c.show_in_menu);
 
   const onWeatherPress = async () => {
+    if (permission === 'granted') {
+      await refreshReaderLocation();
+      return;
+    }
     const ok = await requestPreciseLocation();
     if (!ok && permission === 'denied') {
       Alert.alert(t('myLocation'), t('locationBlockedHint'));
@@ -150,16 +156,28 @@ export function HomeHeader() {
 
               <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
-              <AppText style={[styles.metaText, { color: colors.textMuted }]} numberOfLines={1}>
-                {clock.isDay ? '☀️' : '🌙'} {clock.time}
-              </AppText>
+              <View style={styles.metaInline}>
+                <Ionicons
+                  name={isDay ? 'sunny-outline' : 'moon-outline'}
+                  size={11}
+                  color={isDay ? colors.accent : colors.indigo}
+                />
+                <AppText style={[styles.metaText, { color: colors.textMuted }]} numberOfLines={1}>
+                  {clockText}
+                </AppText>
+              </View>
 
-              {tempText ? (
+              {tempText && place?.weather ? (
                 <>
                   <View style={[styles.divider, { backgroundColor: colors.border }]} />
-                  <Pressable accessibilityRole="button" onPress={onWeatherPress}>
+                  <Pressable accessibilityRole="button" onPress={onWeatherPress} style={styles.metaInline}>
+                    <Ionicons
+                      name={weatherIcon(place.weather.weatherCode, isDay)}
+                      size={11}
+                      color={colors.textMuted}
+                    />
                     <AppText style={[styles.metaText, { color: colors.textMuted }]} numberOfLines={1}>
-                      🌤 {tempText}
+                      {tempText}
                     </AppText>
                   </Pressable>
                 </>
@@ -381,6 +399,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginTop: 4,
+  },
+  metaInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
   },
   metaText: {
     fontSize: 10,
