@@ -118,7 +118,7 @@ export default function MediaIndexScreen() {
     { key: 'all', label: t('statusAll'), icon: 'apps-outline', activeIcon: 'apps' },
     { key: 'video', label: t('mediaVideo'), icon: 'videocam-outline', activeIcon: 'videocam' },
     { key: 'podcast', label: t('mediaPodcast'), icon: 'mic-outline', activeIcon: 'mic' },
-    { key: 'radio', label: t('mediaRadio'), icon: 'radio-outline', activeIcon: 'radio' },
+    { key: 'radio', label: t('mediaRadio'), icon: 'radio-outline', activeIcon: 'radio', radioIcon: true },
     { key: 'tv', label: t('mediaTv'), icon: 'tv-outline', activeIcon: 'tv' },
   ];
 

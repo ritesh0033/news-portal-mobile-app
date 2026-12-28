@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "com.nepaliawaz.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#B91C1C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
