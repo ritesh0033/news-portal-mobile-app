@@ -14,7 +14,7 @@ const ICON_NP = require('../../../assets/images/icon-np-256.png');
  * Miniature masthead mark used when an article is credited to the site desk (`is_superadmin`),
  * matching `frontend/src/components/layout/SiteMark.tsx`.
  */
-export function SiteMark({ subtitle }: { subtitle?: ReactNode }) {
+export function SiteMark({ subtitle, date }: { subtitle?: ReactNode; date?: ReactNode }) {
   const t = useT();
   const edition = useEdition();
   const { colors } = useTheme();
@@ -27,9 +27,12 @@ export function SiteMark({ subtitle }: { subtitle?: ReactNode }) {
         <Image source={ICON_NP} style={styles.icon} contentFit="contain" />
       </View>
       <View style={styles.textWrap}>
-        <AppText style={styles.name} numberOfLines={1}>
-          {name}
-        </AppText>
+        <View style={styles.nameRow}>
+          <AppText style={styles.name} numberOfLines={1}>
+            {name}
+          </AppText>
+          {date}
+        </View>
         {subtitle}
       </View>
     </View>
@@ -49,5 +52,13 @@ const styles = StyleSheet.create({
   },
   icon: { width: '100%', height: '100%' },
   textWrap: { flexShrink: 1, minWidth: 0 },
+  nameRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    columnGap: spacing.sm + 2,
+    rowGap: 2,
+  },
   name: { fontSize: 16, fontWeight: '800', letterSpacing: -0.3, lineHeight: 20 },
 });

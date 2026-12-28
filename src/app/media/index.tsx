@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiErrorMessage } from '@/api/errors';
+import { SubTabFooterBar, type SubTabFooterItem } from '@/components/layout/BottomTabBar';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { MediaCard } from '@/components/media/MediaCard';
 import { AppText } from '@/components/ui/AppText';
-import { Segmented } from '@/components/ui/Segmented';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { useMediaList } from '@/features/media/hooks';
 import type { MediaListItem, MediaType } from '@/features/media/types';
@@ -89,6 +90,8 @@ export default function MediaIndexScreen() {
     type && VALID_FILTERS.includes(type as FilterType) ? (type as FilterType) : 'all';
   const t = useT();
   const edition = useEdition();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const [filter, setFilter] = useState<FilterType>(initialFilter);
 
@@ -111,84 +114,109 @@ export default function MediaIndexScreen() {
     return (allQuery.data?.results ?? []).filter((item) => item.type === mediaType);
   };
 
+  const footerItems: SubTabFooterItem<FilterType>[] = [
+    { key: 'all', label: t('statusAll'), icon: 'apps-outline', activeIcon: 'apps' },
+    { key: 'video', label: t('mediaVideo'), icon: 'videocam-outline', activeIcon: 'videocam' },
+    { key: 'podcast', label: t('mediaPodcast'), icon: 'mic-outline', activeIcon: 'mic' },
+    { key: 'radio', label: t('mediaRadio'), icon: 'radio-outline', activeIcon: 'radio' },
+    { key: 'tv', label: t('mediaTv'), icon: 'tv-outline', activeIcon: 'tv' },
+  ];
+
+  const screenTitle =
+    filter === 'video'
+      ? t('mediaVideo')
+      : filter === 'podcast'
+        ? t('mediaPodcast')
+        : filter === 'radio'
+          ? t('mediaRadio')
+          : filter === 'tv'
+            ? t('mediaTv')
+            : t('media');
+
+  const handleSelectFooter = (key: FilterType) => {
+    if (key === 'radio') {
+      router.push('/(tabs)/radio');
+      return;
+    }
+    setFilter(key);
+  };
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <Stack.Screen options={{ title: t('media') }} />
-      <View style={styles.tabs}>
-        <Segmented<FilterType>
-          value={filter}
-          onChange={setFilter}
-          options={[
-            { value: 'all', label: t('statusAll') },
-            { value: 'video', label: t('mediaVideo') },
-            { value: 'podcast', label: t('mediaPodcast') },
-            { value: 'radio', label: t('mediaRadio') },
-            { value: 'tv', label: t('mediaTv') },
-          ]}
-        />
+      <Stack.Screen options={{ title: screenTitle }} />
+
+      <View style={styles.body}>
+        {activeQuery.isPending ? (
+          <LoadingState />
+        ) : activeQuery.isError ? (
+          <ErrorState message={apiErrorMessage(activeQuery.error, edition)} onRetry={() => activeQuery.refetch()} />
+        ) : isAll ? (
+          <ScrollView contentContainerStyle={styles.sectionsScroll} showsVerticalScrollIndicator={false}>
+            <View style={styles.sectionsInner}>
+              {SECTION_META.map((sec) => {
+                const secItems = getSectionItems(sec.type);
+                if (sec.hideWhenEmpty && secItems.length === 0) return null;
+                return (
+                  <PodcastSectionBlock
+                    key={sec.type}
+                    title={t(sec.titleKey)}
+                    icon={sec.icon}
+                    items={secItems}
+                    emptyMessage={t(sec.emptyKey)}
+                    onSeeAll={() => setFilter(sec.type)}
+                  />
+                );
+              })}
+            </View>
+            <SiteFooter />
+          </ScrollView>
+        ) : (
+          <FlatList
+            data={filteredQuery.data?.results ?? []}
+            keyExtractor={(item) => String(item.id)}
+            contentContainerStyle={styles.list}
+            ListEmptyComponent={
+              <EmptyState
+                icon={filter === 'video' ? 'videocam-outline' : filter === 'radio' ? 'radio-outline' : 'mic-outline'}
+                message={
+                  filter === 'video'
+                    ? t('noVideoPodcasts')
+                    : filter === 'podcast'
+                      ? t('noAudioPodcasts')
+                      : t('noMediaYet')
+                }
+              />
+            }
+            ListFooterComponent={<SiteFooter />}
+            renderItem={({ item }) => (
+              <View style={styles.filteredItem}>
+                <MediaCard item={item} />
+              </View>
+            )}
+          />
+        )}
       </View>
 
-      {activeQuery.isPending ? (
-        <LoadingState />
-      ) : activeQuery.isError ? (
-        <ErrorState message={apiErrorMessage(activeQuery.error, edition)} onRetry={() => activeQuery.refetch()} />
-      ) : isAll ? (
-        <ScrollView contentContainerStyle={styles.sectionsScroll} showsVerticalScrollIndicator={false}>
-          <View style={styles.sectionsInner}>
-          {SECTION_META.map((sec) => {
-            const secItems = getSectionItems(sec.type);
-            if (sec.hideWhenEmpty && secItems.length === 0) return null;
-            return (
-              <PodcastSectionBlock
-                key={sec.type}
-                title={t(sec.titleKey)}
-                icon={sec.icon}
-                items={secItems}
-                emptyMessage={t(sec.emptyKey)}
-                onSeeAll={() => setFilter(sec.type)}
-              />
-            );
-          })}
-          </View>
-          <SiteFooter />
-        </ScrollView>
-      ) : (
-        <FlatList
-          data={filteredQuery.data?.results ?? []}
-          keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={styles.list}
-          ListEmptyComponent={
-            <EmptyState
-              icon={filter === 'video' ? 'videocam-outline' : filter === 'radio' ? 'radio-outline' : 'mic-outline'}
-              message={
-                filter === 'video'
-                  ? t('noVideoPodcasts')
-                  : filter === 'podcast'
-                    ? t('noAudioPodcasts')
-                    : t('noMediaYet')
-              }
-            />
-          }
-          ListFooterComponent={<SiteFooter />}
-          renderItem={({ item }) => (
-            <View style={styles.filteredItem}>
-              <MediaCard item={item} />
-            </View>
-          )}
-        />
-      )}
+      <SubTabFooterBar
+        items={footerItems}
+        activeKey={filter}
+        bottomInset={insets.bottom}
+        onSelect={handleSelectFooter}
+        onPressHome={() => router.replace('/(tabs)')}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  tabs: { padding: spacing.lg, paddingBottom: spacing.sm },
+  body: { flex: 1 },
   sectionsScroll: {
     flexGrow: 1,
   },
   sectionsInner: {
-    paddingVertical: spacing.sm,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
     gap: spacing.xl,
   },
   section: {
