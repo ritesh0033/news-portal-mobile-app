@@ -145,6 +145,18 @@ const MONTHS_LONG_EN = [
   'December',
 ];
 
+/** "5 Oct 2026" / "२०२६-१०-०५" in Nepal time (AD calendar, date only). */
+export function formatDate(iso: string | null | undefined, edition: Edition): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const p = nepalParts(date);
+  if (edition === 'ne') {
+    return `${toDevanagariDigits(p.year)}-${toDevanagariDigits(String(p.month + 1).padStart(2, '0'))}-${toDevanagariDigits(String(p.day).padStart(2, '0'))}`;
+  }
+  return `${p.day} ${MONTHS_EN[p.month]} ${p.year}`;
+}
+
 /** "5 Oct 2026, 4:45 PM" in Nepal time (AD calendar; Devanagari digits on the Nepali edition). */
 export function formatDateTime(iso: string | null | undefined, edition: Edition): string {
   if (!iso) return '';
