@@ -199,6 +199,116 @@ export function FooterTabBar({
   );
 }
 
+export interface SubTabFooterItem<K extends string = string> {
+  key: K;
+  label: string;
+  icon: IconName;
+  activeIcon: IconName;
+}
+
+export interface SubTabFooterBarProps<K extends string = string> {
+  items: SubTabFooterItem<K>[];
+  activeKey: K;
+  bottomInset: number;
+  onSelect: (key: K) => void;
+  onPressHome?: () => void;
+  trailing?: {
+    label: string;
+    icon: IconName;
+    onPress: () => void;
+  };
+  testID?: string;
+}
+
+/**
+ * Contextual sub-tab bottom footer (Home | filters... | optional trailing shortcut)
+ * shared by the News tab and the Podcast/Media screen, with the live radio mini-player above it.
+ */
+export function SubTabFooterBar<K extends string = string>({
+  items,
+  activeKey,
+  bottomInset,
+  onSelect,
+  onPressHome,
+  trailing,
+  testID,
+}: SubTabFooterBarProps<K>) {
+  const t = useT();
+  const { colors } = useTheme();
+  const bottomPad = Math.max(bottomInset, spacing.xs);
+
+  return (
+    <View
+      testID={testID}
+      style={[
+        styles.wrap,
+        {
+          backgroundColor: colors.background,
+          borderTopColor: colors.border,
+          paddingBottom: bottomPad,
+        },
+      ]}>
+      <RadioMiniPlayer />
+
+      <View style={styles.newsBar}>
+        {onPressHome ? (
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityLabel={t('tabHome')}
+            onPress={onPressHome}
+            hitSlop={6}
+            style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
+            <View style={styles.iconWrap}>
+              <Ionicons name="home-outline" size={22} color={colors.textFaint} />
+            </View>
+            <AppText style={[styles.label, { color: colors.textFaint }]} numberOfLines={1}>
+              {t('tabHome')}
+            </AppText>
+          </Pressable>
+        ) : null}
+
+        {items.map((item) => {
+          const focused = activeKey === item.key;
+          const tint = focused ? colors.primary : colors.textFaint;
+          return (
+            <Pressable
+              key={item.key}
+              accessibilityRole="tab"
+              accessibilityState={focused ? { selected: true } : {}}
+              accessibilityLabel={item.label}
+              onPress={() => onSelect(item.key)}
+              hitSlop={6}
+              style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
+              <View style={styles.iconWrap}>
+                <Ionicons name={focused ? item.activeIcon : item.icon} size={22} color={tint} />
+              </View>
+              <AppText style={[styles.label, { color: tint }]} numberOfLines={1}>
+                {item.label}
+              </AppText>
+            </Pressable>
+          );
+        })}
+
+        {trailing ? (
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityLabel={trailing.label}
+            onPress={trailing.onPress}
+            hitSlop={6}
+            style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
+            <View style={styles.iconWrap}>
+              <Ionicons name={trailing.icon} size={22} color={colors.textFaint} />
+            </View>
+            <AppText style={[styles.label, { color: colors.textFaint }]} numberOfLines={1}>
+              {trailing.label}
+            </AppText>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 /**
  * Six-slot bottom bar (News, Radio, Home, Podcast, Calendar, More)
  * and a docked live radio mini-player above it.
@@ -206,23 +316,16 @@ export function FooterTabBar({
 export function BottomTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const t = useT();
   const router = useRouter();
-  const { colors } = useTheme();
   const radioStatus = usePlayerStore((s) => s.status);
   const activeSubTab = useNewsTabStore((s) => s.activeSubTab);
   const setActiveSubTab = useNewsTabStore((s) => s.setActiveSubTab);
 
   const routesByName = new Map(state.routes.map((route, index) => [route.name, { route, index }]));
   const activeRouteName = state.routes[state.index]?.name;
-  const bottomPad = Math.max(insets.bottom, spacing.xs);
 
   if (activeRouteName === 'categories') {
     const homeEntry = routesByName.get('index');
-    const newsItems: {
-      key: NewsSubTab;
-      label: string;
-      icon: IconName;
-      activeIcon: IconName;
-    }[] = [
+    const newsItems: SubTabFooterItem<NewsSubTab>[] = [
       { key: 'all', label: t('statusAll'), icon: 'newspaper-outline', activeIcon: 'newspaper' },
       { key: 'latest', label: t('newsTabLatest'), icon: 'flash-outline', activeIcon: 'flash' },
       { key: 'international', label: t('newsTabInternational'), icon: 'globe-outline', activeIcon: 'globe' },
@@ -230,74 +333,25 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
     ];
 
     return (
-      <View
-        style={[
-          styles.wrap,
-          {
-            backgroundColor: colors.background,
-            borderTopColor: colors.border,
-            paddingBottom: bottomPad,
-          },
-        ]}>
-        <RadioMiniPlayer />
-
-        <View style={styles.newsBar}>
-          {homeEntry ? (
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityLabel={t('tabHome')}
-              onPress={() => {
+      <SubTabFooterBar
+        items={newsItems}
+        activeKey={activeSubTab}
+        bottomInset={insets.bottom}
+        onSelect={setActiveSubTab}
+        onPressHome={
+          homeEntry
+            ? () => {
                 setActiveSubTab('all');
                 navigateToTab(homeEntry.route.key);
-              }}
-              hitSlop={6}
-              style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
-              <View style={styles.iconWrap}>
-                <Ionicons name="home-outline" size={22} color={colors.textFaint} />
-              </View>
-              <AppText style={[styles.label, { color: colors.textFaint }]} numberOfLines={1}>
-                {t('tabHome')}
-              </AppText>
-            </Pressable>
-          ) : null}
-
-          {newsItems.map((item) => {
-            const focused = activeSubTab === item.key;
-            const tint = focused ? colors.primary : colors.textFaint;
-            return (
-              <Pressable
-                key={item.key}
-                accessibilityRole="tab"
-                accessibilityState={focused ? { selected: true } : {}}
-                accessibilityLabel={item.label}
-                onPress={() => setActiveSubTab(item.key)}
-                hitSlop={6}
-                style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
-                <View style={styles.iconWrap}>
-                  <Ionicons name={focused ? item.activeIcon : item.icon} size={22} color={tint} />
-                </View>
-                <AppText style={[styles.label, { color: tint }]} numberOfLines={1}>
-                  {item.label}
-                </AppText>
-              </Pressable>
-            );
-          })}
-
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityLabel={t('mediaPodcast')}
-            onPress={() => router.push('/media')}
-            hitSlop={6}
-            style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
-            <View style={styles.iconWrap}>
-              <Ionicons name="mic-outline" size={22} color={colors.textFaint} />
-            </View>
-            <AppText style={[styles.label, { color: colors.textFaint }]} numberOfLines={1}>
-              {t('mediaPodcast')}
-            </AppText>
-          </Pressable>
-        </View>
-      </View>
+              }
+            : undefined
+        }
+        trailing={{
+          label: t('mediaPodcast'),
+          icon: 'mic-outline',
+          onPress: () => router.push('/media'),
+        }}
+      />
     );
   }
 
