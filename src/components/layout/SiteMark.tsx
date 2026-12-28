@@ -60,5 +60,5 @@ const styles = StyleSheet.create({
     columnGap: spacing.sm + 2,
     rowGap: 2,
   },
-  name: { fontSize: 16, fontWeight: '800', letterSpacing: -0.3, lineHeight: 20 },
+  name: { fontSize: 14, fontWeight: '400', letterSpacing: -0.2, lineHeight: 18 },
 });

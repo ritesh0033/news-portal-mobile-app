@@ -204,6 +204,7 @@ export interface SubTabFooterItem<K extends string = string> {
   label: string;
   icon: IconName;
   activeIcon: IconName;
+  radioIcon?: boolean;
 }
 
 export interface SubTabFooterBarProps<K extends string = string> {
@@ -235,6 +236,7 @@ export function SubTabFooterBar<K extends string = string>({
 }: SubTabFooterBarProps<K>) {
   const t = useT();
   const { colors } = useTheme();
+  const radioStatus = usePlayerStore((s) => s.status);
   const bottomPad = Math.max(bottomInset, spacing.xs);
 
   return (
@@ -270,6 +272,7 @@ export function SubTabFooterBar<K extends string = string>({
         {items.map((item) => {
           const focused = activeKey === item.key;
           const tint = focused ? colors.primary : colors.textFaint;
+          const showLiveDot = Boolean(item.radioIcon && radioStatus === 'playing');
           return (
             <Pressable
               key={item.key}
@@ -280,7 +283,12 @@ export function SubTabFooterBar<K extends string = string>({
               hitSlop={6}
               style={({ pressed }) => [styles.newsItem, styles.sideItem, { opacity: pressed ? 0.75 : 1 }]}>
               <View style={styles.iconWrap}>
-                <Ionicons name={focused ? item.activeIcon : item.icon} size={22} color={tint} />
+                {item.radioIcon ? (
+                  <MaterialCommunityIcons name="radio" size={22} color={tint} />
+                ) : (
+                  <Ionicons name={focused ? item.activeIcon : item.icon} size={22} color={tint} />
+                )}
+                {showLiveDot ? <View style={[styles.tabLiveDot, { backgroundColor: colors.breaking }]} /> : null}
               </View>
               <AppText style={[styles.label, { color: tint }]} numberOfLines={1}>
                 {item.label}
