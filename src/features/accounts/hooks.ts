@@ -7,7 +7,7 @@ import type { Edition } from '@/lib/edition';
 import { useEdition, usePreferencesStore } from '@/stores/preferences.store';
 import { useIsSignedIn, useSessionStore } from '@/stores/session.store';
 import * as api from './api';
-import { promptGoogleIdToken } from './google';
+import { promptGoogleIdToken, signOutGoogle } from './google';
 import { capabilitiesOf, type Capabilities } from './roles';
 import type { LoginPayload, MeUpdatePayload, RegisterPayload, User } from './types';
 
@@ -93,7 +93,11 @@ export function useGoogleAuth(onSuccess: (user: User) => void) {
       googleLogin.mutate(idToken, { onSuccess });
     } catch (err) {
       const code = err instanceof Error ? err.message : '';
-      setPromptError(code === 'GOOGLE_CLIENT_ID_MISSING' ? t('googleSignInUnavailable') : t('googleSignInFailed'));
+      if (code === 'GOOGLE_CLIENT_ID_MISSING') setPromptError(t('googleSignInUnavailable'));
+      else if (code === 'GOOGLE_NATIVE_MODULE_MISSING') setPromptError(t('googleSignInRebuildRequired'));
+      else if (code === 'GOOGLE_PLAY_SERVICES_UNAVAILABLE') setPromptError(t('googlePlayServicesUnavailable'));
+      else if (code === 'GOOGLE_DEVELOPER_ERROR') setPromptError(t('googleSignInMisconfigured'));
+      else setPromptError(t('googleSignInFailed'));
     } finally {
       setPrompting(false);
     }
@@ -133,6 +137,7 @@ export function useLogout() {
     mutationFn: async () => {
       const pair = useSessionStore.getState().tokens[edition];
       if (pair) await api.logout(edition, pair.refresh).catch(() => undefined);
+      await signOutGoogle();
       await useSessionStore.getState().setTokens(edition, null);
     },
     onSuccess: () => {
