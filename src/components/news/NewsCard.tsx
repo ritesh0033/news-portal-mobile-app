@@ -20,7 +20,6 @@ function NewsCardImpl({ item, layout = 'row' }: Props) {
   const router = useRouter();
   const { colors } = useTheme();
   const title = pick(item.title, item.title_np, edition);
-  const subheading = pick(item.subheading, item.subheading_np, edition);
   const category = pick(item.category.name, item.category.name_np, edition);
   const open = () => router.push({ pathname: '/news/[slug]', params: { slug: item.slug } });
 
@@ -46,11 +45,6 @@ function NewsCardImpl({ item, layout = 'row' }: Props) {
           />
         ) : null}
         <AppText variant="heading">{title}</AppText>
-        {subheading ? (
-          <AppText tone="muted" numberOfLines={3}>
-            {subheading}
-          </AppText>
-        ) : null}
         {meta}
       </Pressable>
     );

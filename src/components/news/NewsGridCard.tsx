@@ -10,14 +10,13 @@ import { CoverPlaceholder } from './CoverPlaceholder';
 
 /**
  * Vertical homepage story card matching `frontend/src/components/news/NewsGridCard.tsx`:
- * 16:9 rounded-lg photo on top, bold 2-line headline, 2-line subheading, relative time below.
+ * 16:9 rounded-lg photo on top, bold 2-line headline, relative time below.
  */
 export function NewsGridCard({ article }: { article: NewsListItem }) {
   const edition = useEdition();
   const router = useRouter();
   const { colors } = useTheme();
   const title = pick(article.title, article.title_np, edition);
-  const subheading = pick(article.subheading, article.subheading_np, edition).trim();
 
   return (
     <Pressable
@@ -40,11 +39,6 @@ export function NewsGridCard({ article }: { article: NewsListItem }) {
       <AppText style={styles.title} numberOfLines={2}>
         {title}
       </AppText>
-      {subheading ? (
-        <AppText style={[styles.subheading, { color: colors.textMuted }]} numberOfLines={2}>
-          {subheading}
-        </AppText>
-      ) : null}
       <AppText style={[styles.time, { color: colors.textMuted }]}>
         {relativeTime(article.published_at, edition)}
       </AppText>
@@ -64,11 +58,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     lineHeight: 22,
-  },
-  subheading: {
-    marginTop: 6,
-    fontSize: 14,
-    lineHeight: 19,
   },
   time: {
     marginTop: spacing.md,

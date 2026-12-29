@@ -74,7 +74,6 @@ export function NewsAutoSlider({ items }: { items: NewsListItem[] }) {
         contentContainerStyle={styles.track}>
         {items.map((article) => {
           const title = pick(article.title, article.title_np, edition);
-          const subheading = pick(article.subheading, article.subheading_np, edition).trim();
           return (
             <Pressable
               key={article.id}
@@ -97,11 +96,6 @@ export function NewsAutoSlider({ items }: { items: NewsListItem[] }) {
               <AppText style={styles.title} numberOfLines={2}>
                 {title}
               </AppText>
-              {subheading ? (
-                <AppText style={[styles.subheading, { color: colors.textMuted }]} numberOfLines={2}>
-                  {subheading}
-                </AppText>
-              ) : null}
               <AppText style={[styles.time, { color: colors.textMuted }]}>
                 {relativeTime(article.published_at, edition)}
               </AppText>
@@ -131,11 +125,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     lineHeight: 22,
-  },
-  subheading: {
-    marginTop: 4,
-    fontSize: 14,
-    lineHeight: 19,
   },
   time: {
     marginTop: spacing.sm,

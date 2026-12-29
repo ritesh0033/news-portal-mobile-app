@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Fragment } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import type { NewsImage } from '@/features/news/types';
 import { photoSlots, toParagraphs } from '@/lib/article';
@@ -9,22 +9,41 @@ import { pick } from '@/lib/format';
 import { radius, spacing, useTheme } from '@/theme';
 
 /** Paragraphs with the article's photos spread between them, as on the web. */
-export function ArticleBody({ body, images, edition }: { body: string; images: NewsImage[]; edition: Edition }) {
+export function ArticleBody({
+  body,
+  images,
+  edition,
+  onPressImage,
+}: {
+  body: string;
+  images: NewsImage[];
+  edition: Edition;
+  onPressImage?: (uri: string, caption: string) => void;
+}) {
   const { colors } = useTheme();
   const paragraphs = toParagraphs(body);
   const slots = photoSlots(paragraphs.length, images.length);
 
   const photo = (image: NewsImage) => {
     const caption = pick(image.caption, image.caption_np, edition).trim();
+    const img = (
+      <Image
+        source={image.image}
+        style={[styles.image, { backgroundColor: colors.skeleton }]}
+        contentFit="cover"
+        transition={150}
+        accessibilityLabel={caption || undefined}
+      />
+    );
     return (
       <View key={`photo-${image.id}`} style={styles.figure}>
-        <Image
-          source={image.image}
-          style={[styles.image, { backgroundColor: colors.skeleton }]}
-          contentFit="cover"
-          transition={150}
-          accessibilityLabel={caption || undefined}
-        />
+        {onPressImage ? (
+          <Pressable accessibilityRole="imagebutton" onPress={() => onPressImage(image.image, caption)}>
+            {img}
+          </Pressable>
+        ) : (
+          img
+        )}
         {caption ? (
           <AppText variant="caption" tone="muted" style={styles.caption}>
             {caption}
@@ -40,7 +59,7 @@ export function ArticleBody({ body, images, edition }: { body: string; images: N
     <View style={styles.wrap}>
       {paragraphs.map((paragraph, i) => (
         <Fragment key={`p-${i}`}>
-          <AppText scaled selectable style={styles.paragraph}>
+          <AppText scaled style={styles.paragraph}>
             {paragraph}
           </AppText>
           {images.map((image, k) => (slots[k] === i ? photo(image) : null))}
