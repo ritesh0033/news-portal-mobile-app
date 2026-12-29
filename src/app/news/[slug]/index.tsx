@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { apiErrorMessage, isNotFound } from '@/api/errors';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -11,6 +13,7 @@ import { authorName } from '@/components/news/byline';
 import { RelatedNewsSection } from '@/components/news/RelatedNewsSection';
 import { ScopeBadge } from '@/components/news/ScopeBadge';
 import { ShareButtons } from '@/components/news/ShareButtons';
+import { ZoomableImageModal } from '@/components/news/ZoomableImageModal';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
@@ -41,6 +44,86 @@ export default function ArticleScreen() {
   const { colors } = useTheme();
   const textScale = usePreferencesStore((s) => s.textScale);
   const setTextScale = usePreferencesStore((s) => s.setTextScale);
+  const [zoomImage, setZoomImage] = useState<{ uri: string; caption?: string } | null>(null);
+  const [isZoomed, setIsZoomed] = useState(false);
+
+  // Two-finger pinch-to-zoom state (UI-thread smooth, like Google Chrome/News).
+  const zoomScale = useSharedValue(1);
+  const savedZoomScale = useSharedValue(1);
+  const zoomX = useSharedValue(0);
+  const zoomY = useSharedValue(0);
+  const savedZoomX = useSharedValue(0);
+  const savedZoomY = useSharedValue(0);
+  const containerW = useSharedValue(0);
+  const containerH = useSharedValue(0);
+
+  const clampOffset = (val: number, scale: number, size: number) => {
+    'worklet';
+    const maxOffset = Math.max(0, ((scale - 1) * size) / 2);
+    return Math.min(maxOffset, Math.max(-maxOffset, val));
+  };
+
+  const resetZoomTransform = () => {
+    'worklet';
+    zoomScale.value = withTiming(1);
+    savedZoomScale.value = 1;
+    zoomX.value = withTiming(0);
+    zoomY.value = withTiming(0);
+    savedZoomX.value = 0;
+    savedZoomY.value = 0;
+    runOnJS(setIsZoomed)(false);
+  };
+
+  const pinchGesture = Gesture.Pinch()
+    .onUpdate((e) => {
+      const next = Math.min(3, Math.max(1, savedZoomScale.value * e.scale));
+      zoomScale.value = next;
+      zoomX.value = clampOffset(savedZoomX.value, next, containerW.value);
+      zoomY.value = clampOffset(savedZoomY.value, next, containerH.value);
+    })
+    .onEnd(() => {
+      if (zoomScale.value <= 1.03) {
+        resetZoomTransform();
+      } else {
+        savedZoomScale.value = zoomScale.value;
+        savedZoomX.value = zoomX.value;
+        savedZoomY.value = zoomY.value;
+        runOnJS(setIsZoomed)(true);
+      }
+    });
+
+  const panGesture = Gesture.Pan()
+    .manualActivation(true)
+    .onTouchesMove((_e, stateManager) => {
+      if (zoomScale.value > 1.03) stateManager.activate();
+      else stateManager.fail();
+    })
+    .onUpdate((e) => {
+      zoomX.value = clampOffset(savedZoomX.value + e.translationX, zoomScale.value, containerW.value);
+      zoomY.value = clampOffset(savedZoomY.value + e.translationY, zoomScale.value, containerH.value);
+    })
+    .onEnd(() => {
+      savedZoomX.value = zoomX.value;
+      savedZoomY.value = zoomY.value;
+    });
+
+  const doubleTapGesture = Gesture.Tap()
+    .numberOfTaps(2)
+    .onEnd(() => {
+      if (zoomScale.value > 1.15) {
+        resetZoomTransform();
+      } else {
+        zoomScale.value = withTiming(1.8);
+        savedZoomScale.value = 1.8;
+        runOnJS(setIsZoomed)(true);
+      }
+    });
+
+  const readingZoomGesture = Gesture.Simultaneous(doubleTapGesture, pinchGesture, panGesture);
+
+  const zoomAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: zoomX.value }, { translateY: zoomY.value }, { scale: zoomScale.value }],
+  }));
 
   const article = useArticle(slug);
   const summary = useCachedSummary(slug);
@@ -99,7 +182,6 @@ export default function ArticleScreen() {
   }
 
   const title = pick(data.title, data.title_np, edition);
-  const subheading = pick(data.subheading, data.subheading_np, edition);
   const body = pick(data.body, data.body_np, edition);
   const category = pick(data.category.name, data.category.name_np, edition);
   const byline = authorName(data.author, edition);
@@ -108,55 +190,66 @@ export default function ArticleScreen() {
     <>
       <Stack.Screen options={{ headerRight }} />
       <OfflineBanner />
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.content}>
-          <View style={styles.kicker}>
-            <ScopeBadge scope={data.scope_level} />
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => router.push({ pathname: '/category/[slug]', params: { slug: data.category.slug } })}>
-              <AppText variant="label" tone="primary">
-                {category}
-              </AppText>
-            </Pressable>
-          </View>
-          <AppText variant="title" scaled selectable>
-            {title}
-          </AppText>
-          {subheading ? (
-            <AppText variant="subheading" tone="muted" scaled>
-              {subheading}
-            </AppText>
-          ) : null}
-
-          <View style={styles.byline}>
-            {data.author.avatar && !data.author.is_superadmin ? (
-              <Image source={data.author.avatar} style={[styles.avatar, { backgroundColor: colors.skeleton }]} />
-            ) : (
-              <View style={[styles.avatar, styles.avatarFallback, { backgroundColor: colors.primary }]}>
-                <Ionicons name="newspaper" size={16} color={colors.primaryText} />
+      <ScrollView contentContainerStyle={styles.scroll} scrollEnabled={!isZoomed}>
+        <GestureDetector gesture={readingZoomGesture}>
+          <Animated.View
+            style={[{ backgroundColor: colors.background }, zoomAnimatedStyle]}
+            onLayout={(e) => {
+              containerW.value = e.nativeEvent.layout.width;
+              containerH.value = e.nativeEvent.layout.height;
+            }}>
+            <View style={styles.content}>
+              <View style={styles.kicker}>
+                <ScopeBadge scope={data.scope_level} />
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => router.push({ pathname: '/category/[slug]', params: { slug: data.category.slug } })}>
+                  <AppText variant="label" tone="primary">
+                    {category}
+                  </AppText>
+                </Pressable>
               </View>
-            )}
-            <View style={styles.bylineText}>
-              <AppText variant="label">{byline}</AppText>
-              <AppText variant="caption" tone="muted">
-                {formatDateTime(data.published_at, edition)} · {t('views', { n: compactNumber(data.views, edition) })}
+              <AppText variant="title" scaled>
+                {title}
               </AppText>
+
+              <View style={styles.byline}>
+                {data.author.avatar && !data.author.is_superadmin ? (
+                  <Image source={data.author.avatar} style={[styles.avatar, { backgroundColor: colors.skeleton }]} />
+                ) : (
+                  <View style={[styles.avatar, styles.avatarFallback, { backgroundColor: colors.primary }]}>
+                    <Ionicons name="newspaper" size={16} color={colors.primaryText} />
+                  </View>
+                )}
+                <View style={styles.bylineText}>
+                  <AppText variant="label">{byline}</AppText>
+                  <AppText variant="caption" tone="muted">
+                    {formatDateTime(data.published_at, edition)} · {t('views', { n: compactNumber(data.views, edition) })}
+                  </AppText>
+                </View>
+              </View>
             </View>
-          </View>
-        </View>
 
-        {data.cover_image ? (
-          <Image source={data.cover_image} style={[styles.cover, { backgroundColor: colors.skeleton }]} contentFit="cover" transition={150} />
-        ) : null}
+            {data.cover_image ? (
+              <Pressable accessibilityRole="imagebutton" onPress={() => setZoomImage({ uri: data.cover_image!, caption: title })}>
+                <Image source={data.cover_image} style={[styles.cover, { backgroundColor: colors.skeleton }]} contentFit="cover" transition={150} />
+              </Pressable>
+            ) : null}
 
-        <View style={styles.content}>
-          {body ? (
-            <ArticleBody body={body} images={data.images} edition={edition} />
-          ) : (
-            <AppText tone="muted">{t('headlineOnly')}</AppText>
-          )}
-        </View>
+            <View style={styles.content}>
+              {body ? (
+                <ArticleBody
+                  body={body}
+                  images={data.images}
+                  edition={edition}
+                  onPressImage={(uri, caption) => setZoomImage({ uri, caption })}
+                />
+              ) : (
+                <AppText tone="muted">{t('headlineOnly')}</AppText>
+              )}
+            </View>
+          </Animated.View>
+        </GestureDetector>
 
         <View style={[styles.section, { borderTopColor: colors.border }]}>
           <ShareButtons url={articleWebUrl(env.webBaseUrl, edition, data.slug)} title={title} />
@@ -191,6 +284,13 @@ export default function ArticleScreen() {
 
         <SiteFooter />
       </ScrollView>
+
+      <ZoomableImageModal
+        visible={Boolean(zoomImage)}
+        uri={zoomImage?.uri ?? null}
+        caption={zoomImage?.caption}
+        onClose={() => setZoomImage(null)}
+      />
     </>
   );
 }

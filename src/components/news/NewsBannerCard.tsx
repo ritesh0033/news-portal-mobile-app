@@ -17,7 +17,6 @@ import { useArticleLocation } from './useArticleLocation';
  * - Optional centered brand-red `label` badge (e.g. "EDITORIAL") above the headline
  * - Centered bold headline
  * - Reporter/SiteMark byline (name, publish date, and location) BELOW the headline
- * - Centered 2-line subheading
  * - 16:9 cover photo (or CoverPlaceholder) BELOW the text
  */
 export function NewsBannerCard({
@@ -32,7 +31,6 @@ export function NewsBannerCard({
   const { colors } = useTheme();
   const writer = authorName(article.author, edition);
   const title = pick(article.title, article.title_np, edition);
-  const subheading = pick(article.subheading, article.subheading_np, edition).trim();
   const publishedDateText = formatDate(article.published_at, edition);
   const locationLabel = useArticleLocation(article);
 
@@ -101,12 +99,6 @@ export function NewsBannerCard({
         <AppText style={styles.headline}>{title}</AppText>
 
         {!label ? <View style={styles.belowHeadlineByline}>{byline}</View> : null}
-
-        {subheading ? (
-          <AppText style={[styles.subheading, { color: colors.textMuted }]} numberOfLines={2}>
-            {subheading}
-          </AppText>
-        ) : null}
 
         {label ? (
           <View style={[styles.bottomByline, { borderTopColor: colors.border }]}>{byline}</View>
@@ -229,12 +221,6 @@ const styles = StyleSheet.create({
     fontSize: 21,
     fontWeight: '700',
     lineHeight: 28,
-  },
-  subheading: {
-    marginTop: spacing.md,
-    textAlign: 'center',
-    fontSize: 15,
-    lineHeight: 22,
   },
   bottomByline: {
     marginTop: spacing.lg,

@@ -11,7 +11,7 @@ import { authorName } from './byline';
 /**
  * Shared centered card layout for the Editorial, Blog and Opinion sections,
  * matching `frontend/src/components/news/SidebarArticleList.tsx`:
- * circular author avatar (64px) → bold 2-line headline → 2-line subheading →
+ * circular author avatar (64px) → bold 2-line headline →
  * author name → relative time.
  */
 export function SidebarArticleList({ articles }: { articles: NewsListItem[] }) {
@@ -24,7 +24,6 @@ export function SidebarArticleList({ articles }: { articles: NewsListItem[] }) {
       {articles.map((article, idx) => {
         const writer = authorName(article.author, edition);
         const title = pick(article.title, article.title_np, edition);
-        const subheading = pick(article.subheading, article.subheading_np, edition).trim();
 
         return (
           <Pressable
@@ -54,12 +53,6 @@ export function SidebarArticleList({ articles }: { articles: NewsListItem[] }) {
             <AppText style={styles.title} numberOfLines={2}>
               {title}
             </AppText>
-
-            {subheading ? (
-              <AppText style={[styles.subheading, { color: colors.textMuted }]} numberOfLines={2}>
-                {subheading}
-              </AppText>
-            ) : null}
 
             <AppText style={styles.authorName}>{writer}</AppText>
 
@@ -99,12 +92,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
     lineHeight: 21,
-  },
-  subheading: {
-    marginTop: 4,
-    textAlign: 'center',
-    fontSize: 13,
-    lineHeight: 18,
   },
   authorName: {
     marginTop: spacing.sm,

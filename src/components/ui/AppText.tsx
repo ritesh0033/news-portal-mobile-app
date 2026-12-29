@@ -1,4 +1,4 @@
-import { Text, type TextProps, type TextStyle } from 'react-native';
+import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 import { fontSize, useTheme } from '@/theme';
 
 type Variant = 'title' | 'heading' | 'subheading' | 'body' | 'caption' | 'label';
@@ -30,10 +30,17 @@ export function AppText({ variant = 'body', tone = 'default', scaled = false, st
     inverse: colors.primaryText,
   }[tone];
   const base = VARIANTS[variant];
-  const scale = scaled ? textScale : 1;
+  const flat = scaled ? StyleSheet.flatten(style) : undefined;
+  const resolvedSize = flat?.fontSize ?? base.fontSize ?? 16;
+  const resolvedLineHeight = flat?.lineHeight ?? base.lineHeight ?? Math.round(resolvedSize * 1.45);
   return (
     <Text
-      style={[base, { color, fontSize: (base.fontSize ?? 16) * scale, lineHeight: (base.lineHeight ?? 22) * scale }, style]}
+      style={[
+        base,
+        { color },
+        style,
+        scaled ? { fontSize: resolvedSize * textScale, lineHeight: resolvedLineHeight * textScale } : null,
+      ]}
       {...rest}
     />
   );

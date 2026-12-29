@@ -4,6 +4,10 @@ import type { Edition } from '@/lib/edition';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
+export const TEXT_SCALE_MIN = 0.85;
+export const TEXT_SCALE_MAX = 1.6;
+export const TEXT_SCALE_STEP = 0.1;
+
 /** The reader's chosen ward, with names so it can be shown without a lookup. */
 export interface SavedWard {
   id: number;
@@ -18,7 +22,7 @@ interface PreferencesState {
   edition: Edition | null;
   ward: SavedWard | null;
   theme: ThemePreference;
-  /** Multiplier for article text, 0.9–1.4. */
+  /** Multiplier for article text, 0.85–1.6. */
   textScale: number;
   onboardingDone: boolean;
   setEdition: (edition: Edition) => void;
@@ -55,7 +59,8 @@ export const usePreferencesStore = create<PreferencesState>()((set, get) => {
     setEdition: (edition) => persist({ edition }),
     setWard: (ward) => persist({ ward }),
     setTheme: (theme) => persist({ theme }),
-    setTextScale: (textScale) => persist({ textScale: Math.min(1.4, Math.max(0.9, textScale)) }),
+    setTextScale: (textScale) =>
+      persist({ textScale: Math.round(Math.min(TEXT_SCALE_MAX, Math.max(TEXT_SCALE_MIN, textScale)) * 100) / 100 }),
     completeOnboarding: () => set({ onboardingDone: true }),
   };
 });
