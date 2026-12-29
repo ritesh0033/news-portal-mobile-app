@@ -12,4 +12,5 @@ export const env = {
   mobileApiBaseUrl: trimSlash(process.env.EXPO_PUBLIC_MOBILE_API_BASE_URL || 'http://127.0.0.1:8100/api/v1'),
   webBaseUrl: trimSlash(process.env.EXPO_PUBLIC_WEB_BASE_URL || 'https://nepaliawaz.com'),
   googleWebClientId: (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '').trim(),
+  googleIosClientId: (process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || '').trim(),
 } as const;

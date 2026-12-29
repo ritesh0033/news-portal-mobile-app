@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AuthForm } from '@/components/accounts/AuthForm';
+import { GoogleSignInButton } from '@/components/accounts/GoogleSignInButton';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
@@ -15,7 +16,7 @@ import { radius, spacing, useTheme } from '@/theme';
 export default function RegisterScreen() {
   const t = useT();
   const edition = useEdition();
-  const { dark, colors } = useTheme();
+  const { colors } = useTheme();
   const router = useRouter();
   const register = useRegister();
   const wardId = usePreferencesStore((s) => s.ward?.id);
@@ -94,15 +95,10 @@ export default function RegisterScreen() {
         <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
       </View>
 
-      <Button
-        title={t('continueWithGoogle')}
-        icon="logo-google"
-        backgroundColor={dark ? '#2563EB' : '#1A73E8'}
-        textColor="#FFFFFF"
+      <GoogleSignInButton
         onPress={() => void google.trigger()}
         loading={google.isPending}
         disabled={register.isPending}
-        style={styles.pillButton}
       />
 
       <Button
