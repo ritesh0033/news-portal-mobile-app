@@ -1,4 +1,4 @@
-import { capabilitiesOf, GUEST } from './roles';
+import { capabilitiesOf, GUEST, postAuthDestination } from './roles';
 import type { ReporterLevel, User } from './types';
 
 function user(role: 'reader' | 'reporter' | 'superadmin' | null, level?: ReporterLevel): User {
@@ -48,5 +48,20 @@ describe('capabilitiesOf', () => {
       canReview: true,
       isSuperadmin: true,
     });
+  });
+});
+
+describe('postAuthDestination', () => {
+  it('routes superadmin to /admin and reporters to /newsroom', () => {
+    expect(postAuthDestination(user('superadmin'))).toBe('/admin');
+    expect(postAuthDestination(user('reporter', 'ward'))).toBe('/newsroom');
+    expect(postAuthDestination(user('reporter', 'district'))).toBe('/newsroom');
+    expect(postAuthDestination(user('reporter', 'national'))).toBe('/newsroom');
+    expect(postAuthDestination(user('reporter', 'international'))).toBe('/newsroom');
+  });
+
+  it('returns null for readers and missing users', () => {
+    expect(postAuthDestination(user('reader'))).toBeNull();
+    expect(postAuthDestination(undefined)).toBeNull();
   });
 });

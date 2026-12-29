@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { ArticleEditor, type SaveIntent } from '@/components/newsroom/ArticleEditor';
+import { NewsroomOnly } from '@/components/newsroom/NewsroomOnly';
 import { Button } from '@/components/ui/Button';
 import { ErrorState, LoadingState } from '@/components/ui/States';
 import { useCapabilities } from '@/features/accounts/hooks';
@@ -80,7 +81,7 @@ export default function EditArticleScreen() {
   );
 
   return (
-    <>
+    <NewsroomOnly>
       <Stack.Screen options={{ title: t('editArticle') }} />
       <ArticleEditor
         // Re-seed the form when the server's copy changes identity (e.g. after a save).
@@ -92,7 +93,7 @@ export default function EditArticleScreen() {
         notice={notice}
         footer={footer}
       />
-    </>
+    </NewsroomOnly>
   );
 }
 

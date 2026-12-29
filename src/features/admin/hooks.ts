@@ -14,6 +14,8 @@ export const adminKeys = {
   users: (e: Edition, filters: UserFilters) => [e, 'admin', 'users', filters] as const,
   user: (e: Edition, id: number) => [e, 'admin', 'user', id] as const,
   enquiries: (e: Edition, isRead: boolean | null) => [e, 'admin', 'enquiries', isRead] as const,
+  ads: (e: Edition) => [e, 'admin', 'ads'] as const,
+  overview: (e: Edition) => [e, 'admin', 'overview'] as const,
 };
 
 const nextPage = (last: { next: string | null }, _all: unknown, page: number) => (last.next ? page + 1 : undefined);
@@ -126,5 +128,38 @@ export function useDeleteEnquiry() {
   return useMutation({
     mutationFn: (id: number) => api.deleteEnquiry(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [edition, 'admin', 'enquiries'] }),
+  });
+}
+
+/** All ads across both editions for the superadmin dashboard and analytics. */
+export function useAllAds() {
+  const edition = useEdition();
+  const enabled = useAdminEnabled();
+  return useQuery({
+    queryKey: adminKeys.ads(edition),
+    queryFn: ({ signal }) => api.getAllAds({ page: 1, pageSize: 100, signal }),
+    enabled,
+    staleTime: 0,
+  });
+}
+
+/** Parallel snapshot used by Superadmin Overview and Analytics (matching web's page_size=100). */
+export function useAdminOverview() {
+  const edition = useEdition();
+  const enabled = useAdminEnabled();
+  return useQuery({
+    queryKey: adminKeys.overview(edition),
+    queryFn: async ({ signal }) => {
+      const [articles, users, ads, comments, enquiries] = await Promise.all([
+        api.getAllArticles({ page: 1, pageSize: 100, signal }),
+        api.getUsers({ page: 1, pageSize: 100, filters: {}, signal }),
+        api.getAllAds({ page: 1, pageSize: 100, signal }),
+        api.getModerationComments({ page: 1, pageSize: 100, signal }),
+        api.getEnquiries({ page: 1, isRead: false, signal }),
+      ]);
+      return { articles, users, ads, comments, enquiries };
+    },
+    enabled,
+    staleTime: 0,
   });
 }

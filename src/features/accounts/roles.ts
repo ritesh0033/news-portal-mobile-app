@@ -46,3 +46,12 @@ export function capabilitiesOf(user: User | null | undefined): Capabilities {
   }
   return { ...GUEST, role: 'reader' };
 }
+
+/** Where to navigate straight after login: superadmin → Admin dashboard,
+ * reporter → Newsroom dashboard, reader → `null` (caller goes back or home). */
+export function postAuthDestination(user: User | null | undefined): '/admin' | '/newsroom' | null {
+  const caps = capabilitiesOf(user);
+  if (caps.isSuperadmin) return '/admin';
+  if (caps.canWrite) return '/newsroom';
+  return null;
+}
