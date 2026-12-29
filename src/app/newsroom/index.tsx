@@ -8,6 +8,7 @@ import { LevelBadge } from '@/components/dashboard/LevelBadge';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { authorName } from '@/components/news/byline';
 import { ArticleRow } from '@/components/newsroom/ArticleRow';
+import { NewsroomOnly } from '@/components/newsroom/NewsroomOnly';
 import { SCOPE_LABEL, STATUS_LABEL } from '@/components/newsroom/labels';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -168,7 +169,9 @@ export default function NewsroomScreen() {
     return (
       <>
         <Stack.Screen options={{ title: t('tabNewsroom') }} />
-        <EmptyState icon="lock-closed-outline" message={t('error')} />
+        <NewsroomOnly>
+          <View />
+        </NewsroomOnly>
       </>
     );
   }

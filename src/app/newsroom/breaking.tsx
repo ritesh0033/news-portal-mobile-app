@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { LOCATION_SCOPES, SCOPE_LABEL, SCOPES } from '@/components/newsroom/labels';
+import { NewsroomOnly } from '@/components/newsroom/NewsroomOnly';
 import { WardField } from '@/components/newsroom/WardField';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -50,24 +51,26 @@ export default function BreakingScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-      <Stack.Screen options={{ title: t('breakingHeadline') }} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <AppText tone="muted">{t('breakingHint')}</AppText>
-        <TextField label={t('headline')} value={title} onChangeText={setTitle} maxLength={255} multiline />
-        <SelectSheet label={t('category')} placeholder={t('chooseCategory')} options={options} value={categoryId} onChange={setCategoryId} />
-        <SelectSheet<ScopeLevel>
-          label={t('reach')}
-          placeholder={t('select')}
-          options={SCOPES.map((s) => ({ value: s, label: t(SCOPE_LABEL[s]) }))}
-          value={scope}
-          onChange={setScope}
-        />
-        <WardField wardId={wardId} onChange={setWardId} required={LOCATION_SCOPES.includes(scope)} />
-        {error ? <AppText tone="primary">{error}</AppText> : null}
-        <Button title={t('publishHeadline')} onPress={submit} loading={create.isPending} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <NewsroomOnly>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+        <Stack.Screen options={{ title: t('breakingHeadline') }} />
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <AppText tone="muted">{t('breakingHint')}</AppText>
+          <TextField label={t('headline')} value={title} onChangeText={setTitle} maxLength={255} multiline />
+          <SelectSheet label={t('category')} placeholder={t('chooseCategory')} options={options} value={categoryId} onChange={setCategoryId} />
+          <SelectSheet<ScopeLevel>
+            label={t('reach')}
+            placeholder={t('select')}
+            options={SCOPES.map((s) => ({ value: s, label: t(SCOPE_LABEL[s]) }))}
+            value={scope}
+            onChange={setScope}
+          />
+          <WardField wardId={wardId} onChange={setWardId} required={LOCATION_SCOPES.includes(scope)} />
+          {error ? <AppText tone="primary">{error}</AppText> : null}
+          <Button title={t('publishHeadline')} onPress={submit} loading={create.isPending} />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </NewsroomOnly>
   );
 }
 

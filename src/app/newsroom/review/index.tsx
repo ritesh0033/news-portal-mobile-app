@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { ArticleRow } from '@/components/newsroom/ArticleRow';
+import { NewsroomOnly } from '@/components/newsroom/NewsroomOnly';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { useCapabilities } from '@/features/accounts/hooks';
 import type { NewsListItem } from '@/features/news/types';
@@ -26,7 +27,7 @@ export default function ReviewQueueScreen() {
   );
 
   return (
-    <>
+    <NewsroomOnly requireReview>
       <Stack.Screen options={{ title: t('reviewQueue') }} />
       <FlatList
         data={items}
@@ -47,7 +48,7 @@ export default function ReviewQueueScreen() {
           if (queue.hasNextPage && !queue.isFetchingNextPage) queue.fetchNextPage();
         }}
       />
-    </>
+    </NewsroomOnly>
   );
 }
 

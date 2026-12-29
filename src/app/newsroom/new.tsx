@@ -2,6 +2,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { apiErrorMessage } from '@/api/errors';
 import { ArticleEditor, type SaveIntent } from '@/components/newsroom/ArticleEditor';
+import { NewsroomOnly } from '@/components/newsroom/NewsroomOnly';
 import { useCreateArticle } from '@/features/newsroom/hooks';
 import type { NewsWritePayload } from '@/features/newsroom/types';
 import { useT } from '@/i18n';
@@ -34,9 +35,9 @@ export default function NewArticleScreen() {
   };
 
   return (
-    <>
+    <NewsroomOnly>
       <Stack.Screen options={{ title: t('newArticle') }} />
       <ArticleEditor articleEdition={edition} onSubmit={submit} submitting={create.isPending} notice={notice} />
-    </>
+    </NewsroomOnly>
   );
 }
