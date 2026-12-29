@@ -3,7 +3,7 @@ import type { User } from '@/features/accounts/types';
 import type { Comment, CommentStatus, NewsListItem, NewsStatus } from '@/features/news/types';
 import type { Edition } from '@/lib/edition';
 import type { Paginated } from '@/types/api';
-import type { AdminUserUpdate, Enquiry, UserFilters } from './types';
+import type { AdminAd, AdminUserUpdate, Enquiry, UserFilters } from './types';
 
 /**
  * Superadmin-only endpoints (IsSuperadmin in backend common/permissions.py). Nothing here
@@ -14,6 +14,7 @@ import type { AdminUserUpdate, Enquiry, UserFilters } from './types';
 /** GET /news/all/ — every article, every status. */
 export function getAllArticles(params: {
   page: number;
+  pageSize?: number;
   status?: NewsStatus;
   edition?: Edition;
   signal?: AbortSignal;
@@ -21,13 +22,22 @@ export function getAllArticles(params: {
   return apiFetch('/news/all/', {
     auth: 'required',
     signal: params.signal,
-    query: { page: params.page, status: params.status, edition: params.edition },
+    query: { page: params.page, page_size: params.pageSize, status: params.status, edition: params.edition },
   });
 }
 
 /** GET /comments/ — the moderation queue (every status; the public list shows approved only). */
-export function getModerationComments(params: { page: number; status?: CommentStatus; signal?: AbortSignal }): Promise<Paginated<Comment>> {
-  return apiFetch('/comments/', { auth: 'required', signal: params.signal, query: { page: params.page, status: params.status } });
+export function getModerationComments(params: {
+  page: number;
+  pageSize?: number;
+  status?: CommentStatus;
+  signal?: AbortSignal;
+}): Promise<Paginated<Comment>> {
+  return apiFetch('/comments/', {
+    auth: 'required',
+    signal: params.signal,
+    query: { page: params.page, page_size: params.pageSize, status: params.status },
+  });
 }
 
 /** PATCH /comments/{id}/ — `status` is the only writable field. */
@@ -36,12 +46,17 @@ export function moderateComment(id: number, status: CommentStatus): Promise<Comm
 }
 
 /** GET /accounts/users/ — every account in both editions, newest first. */
-export function getUsers(params: { page: number; filters: UserFilters; signal?: AbortSignal }): Promise<Paginated<User>> {
+export function getUsers(params: {
+  page: number;
+  pageSize?: number;
+  filters: UserFilters;
+  signal?: AbortSignal;
+}): Promise<Paginated<User>> {
   const { role, edition, is_active } = params.filters;
   return apiFetch('/accounts/users/', {
     auth: 'required',
     signal: params.signal,
-    query: { page: params.page, role__name: role, edition, is_active },
+    query: { page: params.page, page_size: params.pageSize, role__name: role, edition, is_active },
   });
 }
 
@@ -61,6 +76,15 @@ export function getEnquiries(params: { page: number; isRead?: boolean; signal?: 
 
 export function setEnquiryRead(id: number, isRead: boolean): Promise<Enquiry> {
   return apiFetch(`/enquiries/${id}/`, { method: 'PATCH', auth: 'required', body: { is_read: isRead } });
+}
+
+/** GET /ads/all/ — every advertisement, including scheduled, paused and ended. */
+export function getAllAds(params: { page?: number; pageSize?: number; signal?: AbortSignal } = {}): Promise<Paginated<AdminAd>> {
+  return apiFetch('/ads/all/', {
+    auth: 'required',
+    signal: params.signal,
+    query: { page: params.page ?? 1, page_size: params.pageSize ?? 100 },
+  });
 }
 
 export function deleteEnquiry(id: number): Promise<void> {

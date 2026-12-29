@@ -8,6 +8,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { syncWardIfUnset, useGoogleAuth, useLogin } from '@/features/accounts/hooks';
+import { postAuthDestination } from '@/features/accounts/roles';
 import type { User } from '@/features/accounts/types';
 import { useT } from '@/i18n';
 import { useEdition } from '@/stores/preferences.store';
@@ -24,6 +25,11 @@ export default function LoginScreen() {
 
   const finishAuth = async (user: User) => {
     await syncWardIfUnset(user.ward);
+    const dest = postAuthDestination(user);
+    if (dest) {
+      router.replace(dest);
+      return;
+    }
     if (router.canGoBack()) router.back();
     else router.replace('/');
   };

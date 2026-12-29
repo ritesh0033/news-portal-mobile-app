@@ -17,12 +17,12 @@ export const newsroomKeys = {
 
 const nextPage = (last: { next: string | null }, _all: unknown, page: number) => (last.next ? page + 1 : undefined);
 
-export function useMyArticles(status: NewsStatus | null) {
+export function useMyArticles(status: NewsStatus | null, pageSize?: number) {
   const edition = useEdition();
   const signedIn = useIsSignedIn(edition);
   return useInfiniteQuery({
-    queryKey: newsroomKeys.mine(edition, status),
-    queryFn: ({ pageParam, signal }) => api.getMyArticles({ page: pageParam, status: status ?? undefined, signal }),
+    queryKey: [...newsroomKeys.mine(edition, status), pageSize ?? 'default'] as const,
+    queryFn: ({ pageParam, signal }) => api.getMyArticles({ page: pageParam, pageSize, status: status ?? undefined, signal }),
     initialPageParam: 1,
     getNextPageParam: nextPage,
     enabled: signedIn,
@@ -30,12 +30,12 @@ export function useMyArticles(status: NewsStatus | null) {
   });
 }
 
-export function useReviewQueue(enabled = true) {
+export function useReviewQueue(enabled = true, pageSize?: number) {
   const edition = useEdition();
   const signedIn = useIsSignedIn(edition);
   return useInfiniteQuery({
-    queryKey: newsroomKeys.queue(edition),
-    queryFn: ({ pageParam, signal }) => api.getReviewQueue({ page: pageParam, signal }),
+    queryKey: [...newsroomKeys.queue(edition), pageSize ?? 'default'] as const,
+    queryFn: ({ pageParam, signal }) => api.getReviewQueue({ page: pageParam, pageSize, signal }),
     initialPageParam: 1,
     getNextPageParam: nextPage,
     enabled: signedIn && enabled,
@@ -99,5 +99,15 @@ export function useReviewArticle(slug: string, articleEdition: Edition) {
   return useMutation({
     mutationFn: (decision: ReviewDecision) => api.reviewArticle(slug, articleEdition, decision),
     onSuccess: () => invalidate(articleEdition),
+  });
+}
+
+/** Moves a draft article into `pending_review` directly from the dashboard list. */
+export function useSubmitDraft() {
+  const invalidate = useInvalidateAfterWrite();
+  return useMutation({
+    mutationFn: ({ slug, articleEdition }: { slug: string; articleEdition: Edition }) =>
+      api.updateArticle(slug, articleEdition, { status: 'pending_review' }),
+    onSuccess: (_article, { articleEdition }) => invalidate(articleEdition),
   });
 }

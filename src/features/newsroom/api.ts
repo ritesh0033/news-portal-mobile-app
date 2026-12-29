@@ -13,13 +13,30 @@ import type { NewsWritePayload, ReviewDecision } from './types';
 const slugPath = (slug: string) => `/news/${encodeURIComponent(slug)}/`;
 
 /** GET /news/mine/ — the caller's own articles in every status (IsReporter). */
-export function getMyArticles(params: { page: number; status?: NewsStatus; signal?: AbortSignal }): Promise<Paginated<NewsListItem>> {
-  return apiFetch('/news/mine/', { auth: 'required', signal: params.signal, query: { page: params.page, status: params.status } });
+export function getMyArticles(params: {
+  page: number;
+  pageSize?: number;
+  status?: NewsStatus;
+  signal?: AbortSignal;
+}): Promise<Paginated<NewsListItem>> {
+  return apiFetch('/news/mine/', {
+    auth: 'required',
+    signal: params.signal,
+    query: { page: params.page, page_size: params.pageSize, status: params.status },
+  });
 }
 
 /** GET /news/review-queue/ — submissions waiting on the caller (IsDistrictReporter). */
-export function getReviewQueue(params: { page: number; signal?: AbortSignal }): Promise<Paginated<NewsListItem>> {
-  return apiFetch('/news/review-queue/', { auth: 'required', signal: params.signal, query: { page: params.page } });
+export function getReviewQueue(params: {
+  page: number;
+  pageSize?: number;
+  signal?: AbortSignal;
+}): Promise<Paginated<NewsListItem>> {
+  return apiFetch('/news/review-queue/', {
+    auth: 'required',
+    signal: params.signal,
+    query: { page: params.page, page_size: params.pageSize },
+  });
 }
 
 /** GET /news/{slug}/ signed in — any status for newsroom roles, with pending breaking details. */

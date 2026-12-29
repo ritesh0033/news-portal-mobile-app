@@ -1,4 +1,9 @@
-import { Platform } from 'react-native';
+import { Platform, TurboModuleRegistry } from 'react-native';
+
+const mockEnv = {
+  googleWebClientId: '123.apps.googleusercontent.com',
+  googleIosClientId: '',
+};
 
 const mockConfigure = jest.fn();
 const mockHasPlayServices = jest.fn();
@@ -26,26 +31,24 @@ const mockGoogleSignInPackage = {
   isErrorWithCode: (e: unknown) => Boolean(e && typeof e === 'object' && 'code' in e),
 };
 
-jest.mock('@react-native-google-signin/google-signin', () => mockGoogleSignInPackage, { virtual: true });
+jest.mock('@/config/env', () => ({
+  get env() {
+    return mockEnv;
+  },
+}));
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  get GoogleSignin() {
+    return mockGoogleSignInPackage.GoogleSignin;
+  },
+  get statusCodes() {
+    return mockGoogleSignInPackage.statusCodes;
+  },
+  isCancelledResponse: (r: { type?: string }) => r?.type === 'cancelled',
+  isSuccessResponse: (r: { type?: string }) => r?.type === 'success',
+  isErrorWithCode: (e: unknown) => Boolean(e && typeof e === 'object' && 'code' in e),
+}));
 
-function loadGoogle(clientId: string, nativeAvailable = true) {
-  let mod!: typeof import('./google');
-  jest.isolateModules(() => {
-    jest.doMock('@/config/env', () => ({
-      env: {
-        googleWebClientId: clientId,
-        googleIosClientId: '',
-      },
-    }));
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const rn = require('react-native') as typeof import('react-native');
-    Object.defineProperty(rn.Platform, 'OS', { value: 'android', configurable: true });
-    jest.spyOn(rn.TurboModuleRegistry, 'get').mockReturnValue(nativeAvailable ? ({} as never) : null);
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    mod = require('./google') as typeof import('./google');
-  });
-  return mod;
-}
+import { promptGoogleIdToken, signOutGoogle } from './google';
 
 describe('promptGoogleIdToken', () => {
   const originalOS = Platform.OS;
@@ -53,6 +56,8 @@ describe('promptGoogleIdToken', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     Platform.OS = 'android';
+    mockEnv.googleWebClientId = '123.apps.googleusercontent.com';
+    mockEnv.googleIosClientId = '';
     mockHasPlayServices.mockResolvedValue(true);
     mockHasPreviousSignIn.mockReturnValue(false);
   });
@@ -62,60 +67,58 @@ describe('promptGoogleIdToken', () => {
   });
 
   it('throws GOOGLE_CLIENT_ID_MISSING when client ID is unset or placeholder', async () => {
-    const empty = loadGoogle('');
-    await expect(empty.promptGoogleIdToken()).rejects.toThrow('GOOGLE_CLIENT_ID_MISSING');
+    mockEnv.googleWebClientId = '';
+    await expect(promptGoogleIdToken()).rejects.toThrow('GOOGLE_CLIENT_ID_MISSING');
 
-    const placeholder = loadGoogle('paste-your-client-id-here');
-    await expect(placeholder.promptGoogleIdToken()).rejects.toThrow('GOOGLE_CLIENT_ID_MISSING');
+    mockEnv.googleWebClientId = 'paste-your-client-id-here';
+    await expect(promptGoogleIdToken()).rejects.toThrow('GOOGLE_CLIENT_ID_MISSING');
   });
 
   it('throws GOOGLE_NATIVE_MODULE_MISSING when the native module is absent', async () => {
-    const google = loadGoogle('123.apps.googleusercontent.com', false);
-    await expect(google.promptGoogleIdToken()).rejects.toThrow('GOOGLE_NATIVE_MODULE_MISSING');
+    const spy = jest.spyOn(TurboModuleRegistry, 'get').mockReturnValueOnce(null);
+    await expect(promptGoogleIdToken()).rejects.toThrow('GOOGLE_NATIVE_MODULE_MISSING');
+    spy.mockRestore();
   });
 
   it('configures with webClientId, checks Play Services on Android, and returns idToken', async () => {
+    const spy = jest.spyOn(TurboModuleRegistry, 'get').mockReturnValueOnce({} as never);
     mockSignIn.mockResolvedValueOnce({ type: 'success', data: { idToken: 'jwt-id-token' } });
-    const google = loadGoogle('123.apps.googleusercontent.com');
 
-    await expect(google.promptGoogleIdToken()).resolves.toBe('jwt-id-token');
+    await expect(promptGoogleIdToken()).resolves.toBe('jwt-id-token');
     expect(mockConfigure).toHaveBeenCalledWith({ webClientId: '123.apps.googleusercontent.com' });
     expect(mockHasPlayServices).toHaveBeenCalledWith({ showPlayServicesUpdateDialog: true });
     expect(mockSignIn).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
   });
 
   it('returns null when user cancels or sign-in is already in progress', async () => {
     mockSignIn.mockResolvedValueOnce({ type: 'cancelled', data: null });
-    const google = loadGoogle('123.apps.googleusercontent.com');
-    await expect(google.promptGoogleIdToken()).resolves.toBeNull();
+    await expect(promptGoogleIdToken()).resolves.toBeNull();
 
     mockSignIn.mockRejectedValueOnce({ code: 'SIGN_IN_CANCELLED' });
-    await expect(google.promptGoogleIdToken()).resolves.toBeNull();
+    await expect(promptGoogleIdToken()).resolves.toBeNull();
 
     mockSignIn.mockRejectedValueOnce({ code: 'IN_PROGRESS' });
-    await expect(google.promptGoogleIdToken()).resolves.toBeNull();
+    await expect(promptGoogleIdToken()).resolves.toBeNull();
   });
 
   it('maps Play Services, developer error, and missing idToken cleanly', async () => {
-    const google = loadGoogle('123.apps.googleusercontent.com');
-
     mockSignIn.mockRejectedValueOnce({ code: 'PLAY_SERVICES_NOT_AVAILABLE' });
-    await expect(google.promptGoogleIdToken()).rejects.toThrow('GOOGLE_PLAY_SERVICES_UNAVAILABLE');
+    await expect(promptGoogleIdToken()).rejects.toThrow('GOOGLE_PLAY_SERVICES_UNAVAILABLE');
 
     mockSignIn.mockRejectedValueOnce({ code: '10' });
-    await expect(google.promptGoogleIdToken()).rejects.toThrow('GOOGLE_DEVELOPER_ERROR');
+    await expect(promptGoogleIdToken()).rejects.toThrow('GOOGLE_DEVELOPER_ERROR');
 
     mockSignIn.mockResolvedValueOnce({ type: 'success', data: { idToken: null } });
-    await expect(google.promptGoogleIdToken()).rejects.toThrow('GOOGLE_TOKEN_MISSING');
+    await expect(promptGoogleIdToken()).rejects.toThrow('GOOGLE_TOKEN_MISSING');
   });
 
   it('signs out of Google best-effort only when previously signed in', async () => {
-    const google = loadGoogle('123.apps.googleusercontent.com');
-    await google.signOutGoogle();
+    await signOutGoogle();
     expect(mockSignOut).not.toHaveBeenCalled();
 
     mockHasPreviousSignIn.mockReturnValueOnce(true);
-    await google.signOutGoogle();
+    await signOutGoogle();
     expect(mockSignOut).toHaveBeenCalledTimes(1);
   });
 });
