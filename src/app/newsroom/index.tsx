@@ -6,6 +6,7 @@ import { BreakdownBar } from '@/components/dashboard/BreakdownBar';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { LevelBadge } from '@/components/dashboard/LevelBadge';
 import { StatCard } from '@/components/dashboard/StatCard';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { authorName } from '@/components/news/byline';
 import { ArticleRow } from '@/components/newsroom/ArticleRow';
 import { NewsroomOnly } from '@/components/newsroom/NewsroomOnly';
@@ -499,6 +500,7 @@ export default function NewsroomScreen() {
               <EmptyState icon="checkmark-done-outline" message={t('reviewQueueEmpty')} />
             )
           }
+          ListFooterComponent={<SiteFooter />}
         />
       </>
     );
@@ -560,13 +562,14 @@ export default function NewsroomScreen() {
             <EmptyState icon="document-text-outline" message={t('myArticlesEmpty')} />
           )
         }
+        ListFooterComponent={<SiteFooter />}
       />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, paddingBottom: spacing.xxl },
+  list: { flexGrow: 1 },
   top: { gap: spacing.md, paddingBottom: spacing.sm },
   navArea: { paddingHorizontal: spacing.lg, gap: spacing.sm },
   actions: { flexDirection: 'row', gap: spacing.sm },

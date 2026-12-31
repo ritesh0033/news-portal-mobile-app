@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AdminOnly } from '@/components/admin/AdminOnly';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { EDITION_LABEL } from '@/components/newsroom/labels';
 import { AppText } from '@/components/ui/AppText';
 import { Chips } from '@/components/ui/Chips';
@@ -110,13 +111,14 @@ export default function AdminAdsScreen() {
             <EmptyState icon="megaphone-outline" message={t('adSlotsEmpty')} />
           )
         }
+        ListFooterComponent={<SiteFooter />}
       />
     </AdminOnly>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, paddingBottom: spacing.xxl },
+  list: { flexGrow: 1 },
   header: { paddingTop: spacing.sm, paddingBottom: spacing.xs, gap: spacing.xs },
   hint: { paddingHorizontal: spacing.lg },
   card: {

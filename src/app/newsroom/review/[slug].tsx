@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleBody } from '@/components/news/ArticleBody';
 import { authorName } from '@/components/news/byline';
 import { EDITION_LABEL, SCOPE_LABEL } from '@/components/newsroom/labels';
@@ -63,35 +64,38 @@ export default function ReviewArticleScreen() {
     <NewsroomOnly requireReview>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <Stack.Screen options={{ title: t('reviewQueue') }} />
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <StatusBadge status={a.status} details={a.details_status} />
-          <AppText variant="heading">{pick(a.title, a.title_np, a.edition)}</AppText>
-          {pick(a.subheading, a.subheading_np, a.edition) ? (
-            <AppText variant="subheading" tone="muted">
-              {pick(a.subheading, a.subheading_np, a.edition)}
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View style={styles.content}>
+            <StatusBadge status={a.status} details={a.details_status} />
+            <AppText variant="heading">{pick(a.title, a.title_np, a.edition)}</AppText>
+            {pick(a.subheading, a.subheading_np, a.edition) ? (
+              <AppText variant="subheading" tone="muted">
+                {pick(a.subheading, a.subheading_np, a.edition)}
+              </AppText>
+            ) : null}
+            <AppText variant="caption" tone="muted">
+              {meta.filter(Boolean).join(' · ')}
             </AppText>
-          ) : null}
-          <AppText variant="caption" tone="muted">
-            {meta.filter(Boolean).join(' · ')}
-          </AppText>
-          {a.cover_image ? (
-            <Image source={a.cover_image} style={[styles.cover, { backgroundColor: colors.skeleton }]} contentFit="cover" />
-          ) : null}
-          {pendingDetails ? (
-            <AppText variant="label" tone="primary">
-              {t('pendingDetails')}
-            </AppText>
-          ) : null}
-          <ArticleBody body={body} images={a.images} edition={a.edition} />
+            {a.cover_image ? (
+              <Image source={a.cover_image} style={[styles.cover, { backgroundColor: colors.skeleton }]} contentFit="cover" />
+            ) : null}
+            {pendingDetails ? (
+              <AppText variant="label" tone="primary">
+                {t('pendingDetails')}
+              </AppText>
+            ) : null}
+            <ArticleBody body={body} images={a.images} edition={a.edition} />
 
-          <View style={[styles.decision, { borderColor: colors.border }]}>
-            <TextField value={note} onChangeText={setNote} placeholder={t('reviewNotePlaceholder')} multiline />
-            {error ? <AppText tone="primary">{error}</AppText> : null}
-            <View style={styles.buttons}>
-              <Button title={t('reject')} variant="secondary" onPress={() => decide('rejected')} loading={review.isPending} style={styles.flex} />
-              <Button title={t('approve')} onPress={() => decide('approved')} loading={review.isPending} style={styles.flex} />
+            <View style={[styles.decision, { borderColor: colors.border }]}>
+              <TextField value={note} onChangeText={setNote} placeholder={t('reviewNotePlaceholder')} multiline />
+              {error ? <AppText tone="primary">{error}</AppText> : null}
+              <View style={styles.buttons}>
+                <Button title={t('reject')} variant="secondary" onPress={() => decide('rejected')} loading={review.isPending} style={styles.flex} />
+                <Button title={t('approve')} onPress={() => decide('approved')} loading={review.isPending} style={styles.flex} />
+              </View>
             </View>
           </View>
+          <SiteFooter />
         </ScrollView>
       </KeyboardAvoidingView>
     </NewsroomOnly>
@@ -100,7 +104,8 @@ export default function ReviewArticleScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { padding: spacing.lg, gap: spacing.md },
   cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md },
   decision: { gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.lg, marginTop: spacing.lg },
   buttons: { flexDirection: 'row', gap: spacing.sm },

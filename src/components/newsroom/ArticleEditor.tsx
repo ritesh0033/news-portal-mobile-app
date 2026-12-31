@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { SelectSheet, type SelectOption } from '@/components/ui/SelectSheet';
@@ -115,71 +116,74 @@ export function ArticleEditor({ article, articleEdition, onSubmit, submitting, n
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {topSlot}
-        {article?.review_note && (article.status === 'rejected' || article.details_status === 'rejected') ? (
-          <View style={[styles.note, { borderColor: colors.primary }]}>
-            <AppText variant="label" tone="primary">
-              {t('reviewNote')}
-            </AppText>
-            <AppText>{article.review_note}</AppText>
-          </View>
-        ) : null}
-        {liveBreaking ? <AppText tone="muted">{t('breakingDetailsHint')}</AppText> : null}
-
-        <TextField label={t('headline')} value={draft.title} onChangeText={(title) => update({ title })} maxLength={255} multiline />
-        {err('title', 'missingTitle') ? <FieldError text={t('missingTitle')} /> : null}
-        <TextField
-          label={t('subheadingOptional')}
-          value={draft.subheading}
-          onChangeText={(subheading) => update({ subheading })}
-          maxLength={300}
-          multiline
-        />
-        <SelectSheet
-          label={t('category')}
-          placeholder={t('chooseCategory')}
-          options={categoryOptions}
-          value={draft.categoryId}
-          onChange={(categoryId) => update({ categoryId })}
-          error={err('category', 'missingCategory')}
-        />
-        <TextField
-          label={t('story')}
-          value={draft.body}
-          onChangeText={(body) => update({ body })}
-          multiline
-          textAlignVertical="top"
-          style={styles.body}
-        />
-        {err('body', 'missingBody') ? <FieldError text={t('missingBody')} /> : null}
-
-        <SelectSheet<ScopeLevel>
-          label={t('reach')}
-          placeholder={t('select')}
-          options={SCOPES.map((s) => ({ value: s, label: t(SCOPE_LABEL[s]) }))}
-          value={draft.scope}
-          onChange={(scope) => update({ scope })}
-        />
-        <WardField wardId={draft.wardId} onChange={(wardId) => update({ wardId })} required={LOCATION_SCOPES.includes(draft.scope)} />
-
-        {!liveBreaking ? (
-          <>
-            <CoverField existingUrl={article?.cover_image ?? null} picked={draft.cover} onPick={(cover) => update({ cover })} />
-            <View style={styles.switchRow}>
-              <AppText style={styles.flex}>{t('bannerStory')}</AppText>
-              <Switch value={draft.isBanner} onValueChange={(isBanner) => update({ isBanner })} />
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <View style={styles.content}>
+          {topSlot}
+          {article?.review_note && (article.status === 'rejected' || article.details_status === 'rejected') ? (
+            <View style={[styles.note, { borderColor: colors.primary }]}>
+              <AppText variant="label" tone="primary">
+                {t('reviewNote')}
+              </AppText>
+              <AppText>{article.review_note}</AppText>
             </View>
-          </>
-        ) : null}
+          ) : null}
+          {liveBreaking ? <AppText tone="muted">{t('breakingDetailsHint')}</AppText> : null}
 
-        {notice ? <AppText tone="muted">{notice}</AppText> : null}
-        <View style={styles.actions}>
-          {intents.map(({ intent, title, variant }) => (
-            <Button key={intent} title={t(title)} variant={variant} loading={submitting} onPress={() => save(intent)} style={styles.flex} />
-          ))}
+          <TextField label={t('headline')} value={draft.title} onChangeText={(title) => update({ title })} maxLength={255} multiline />
+          {err('title', 'missingTitle') ? <FieldError text={t('missingTitle')} /> : null}
+          <TextField
+            label={t('subheadingOptional')}
+            value={draft.subheading}
+            onChangeText={(subheading) => update({ subheading })}
+            maxLength={300}
+            multiline
+          />
+          <SelectSheet
+            label={t('category')}
+            placeholder={t('chooseCategory')}
+            options={categoryOptions}
+            value={draft.categoryId}
+            onChange={(categoryId) => update({ categoryId })}
+            error={err('category', 'missingCategory')}
+          />
+          <TextField
+            label={t('story')}
+            value={draft.body}
+            onChangeText={(body) => update({ body })}
+            multiline
+            textAlignVertical="top"
+            style={styles.body}
+          />
+          {err('body', 'missingBody') ? <FieldError text={t('missingBody')} /> : null}
+
+          <SelectSheet<ScopeLevel>
+            label={t('reach')}
+            placeholder={t('select')}
+            options={SCOPES.map((s) => ({ value: s, label: t(SCOPE_LABEL[s]) }))}
+            value={draft.scope}
+            onChange={(scope) => update({ scope })}
+          />
+          <WardField wardId={draft.wardId} onChange={(wardId) => update({ wardId })} required={LOCATION_SCOPES.includes(draft.scope)} />
+
+          {!liveBreaking ? (
+            <>
+              <CoverField existingUrl={article?.cover_image ?? null} picked={draft.cover} onPick={(cover) => update({ cover })} />
+              <View style={styles.switchRow}>
+                <AppText style={styles.flex}>{t('bannerStory')}</AppText>
+                <Switch value={draft.isBanner} onValueChange={(isBanner) => update({ isBanner })} />
+              </View>
+            </>
+          ) : null}
+
+          {notice ? <AppText tone="muted">{notice}</AppText> : null}
+          <View style={styles.actions}>
+            {intents.map(({ intent, title, variant }) => (
+              <Button key={intent} title={t(title)} variant={variant} loading={submitting} onPress={() => save(intent)} style={styles.flex} />
+            ))}
+          </View>
+          {footer}
         </View>
-        {footer}
+        <SiteFooter />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -195,7 +199,8 @@ function FieldError({ text }: { text: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { padding: spacing.lg, gap: spacing.md },
   body: { minHeight: 220, paddingTop: spacing.sm },
   note: { borderLeftWidth: 3, paddingLeft: spacing.md, gap: spacing.xs },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

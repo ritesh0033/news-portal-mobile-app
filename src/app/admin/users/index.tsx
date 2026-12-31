@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AdminOnly } from '@/components/admin/AdminOnly';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { EDITION_LABEL, LEVEL_LABEL, ROLE_LABEL } from '@/components/newsroom/labels';
 import { Chips } from '@/components/ui/Chips';
 import { ListRow } from '@/components/ui/ListRow';
@@ -12,7 +13,6 @@ import { useUsers } from '@/features/admin/hooks';
 import { useT } from '@/i18n';
 import { pick } from '@/lib/format';
 import { useEdition } from '@/stores/preferences.store';
-import { spacing } from '@/theme';
 
 type Filter = RoleName | 'all';
 const FILTERS: Filter[] = ['all', 'reporter', 'reader', 'superadmin'];
@@ -66,6 +66,7 @@ export default function UsersScreen() {
             <EmptyState icon="people-outline" message={t('usersEmpty')} />
           )
         }
+        ListFooterComponent={<SiteFooter />}
         onEndReached={() => {
           if (users.hasNextPage && !users.isFetchingNextPage) users.fetchNextPage();
         }}
@@ -75,5 +76,5 @@ export default function UsersScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, paddingBottom: spacing.xxl },
+  list: { flexGrow: 1 },
 });

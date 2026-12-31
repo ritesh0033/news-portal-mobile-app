@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as Updates from 'expo-updates';
@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/api/query-client';
 import { AppGate } from '@/components/app/AppGate';
 import { AppStackHeader } from '@/components/layout/AppStackHeader';
+import { DashboardBottomBar } from '@/components/layout/BottomTabBar';
 import { pruneIfDue } from '@/db/maintenance';
 import { runMigrations } from '@/db/migrations';
 import { syncLocationTreeIfDue } from '@/features/locations/sync';
@@ -99,8 +100,11 @@ function useAutoUpdate() {
 
 export default function RootLayout() {
   const ready = useBootstrap();
+  const pathname = usePathname();
   useAutoUpdate();
   if (!ready) return null;
+
+  const showDashboardBottomBar = pathname.startsWith('/admin') || pathname.startsWith('/newsroom');
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -137,6 +141,7 @@ export default function RootLayout() {
                 <Stack.Screen name="vat-calculator" options={{ title: '' }} />
                 <Stack.Screen name="emi-calculator" options={{ title: '' }} />
               </Stack>
+              {showDashboardBottomBar ? <DashboardBottomBar /> : null}
               </AppGate>
             </NavigationTheme>
           </AppThemeProvider>
