@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AdminOnly } from '@/components/admin/AdminOnly';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleRow } from '@/components/newsroom/ArticleRow';
 import { STATUS_LABEL } from '@/components/newsroom/labels';
 import { Button } from '@/components/ui/Button';
@@ -67,6 +68,7 @@ export default function AllArticlesScreen() {
             <EmptyState message={t('allArticlesEmpty')} />
           )
         }
+        ListFooterComponent={<SiteFooter />}
         onEndReached={() => {
           if (articles.hasNextPage && !articles.isFetchingNextPage) articles.fetchNextPage();
         }}
@@ -76,7 +78,7 @@ export default function AllArticlesScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, paddingBottom: spacing.xxl },
+  list: { flexGrow: 1 },
   header: { gap: spacing.sm },
   actions: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   flex: { flex: 1 },

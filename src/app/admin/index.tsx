@@ -7,6 +7,7 @@ import { AdminOnly } from '@/components/admin/AdminOnly';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { LevelBadge } from '@/components/dashboard/LevelBadge';
 import { StatCard } from '@/components/dashboard/StatCard';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
@@ -246,29 +247,33 @@ export default function AdminScreen() {
       <ScrollView
         contentContainerStyle={styles.screen}
         refreshControl={<RefreshControl refreshing={overview.isRefetching} onRefresh={() => void overview.refetch()} />}>
-        <DashboardHeader
-          title={t('adminDashboard')}
-          badge={t('roleSuperadmin')}
-          name={adminName}
-          photo={adminPhoto}
-        />
-        <View style={styles.quickActions}>
-          <Button title={`+ ${t('newArticle')}`} onPress={() => router.push('/newsroom/new')} style={styles.flex} />
-          <Button
-            title={`+ ${t('breakingHeadline')}`}
-            variant="secondary"
-            onPress={() => router.push('/newsroom/breaking')}
-            style={styles.flex}
+        <View style={styles.main}>
+          <DashboardHeader
+            title={t('adminDashboard')}
+            badge={t('roleSuperadmin')}
+            name={adminName}
+            photo={adminPhoto}
           />
+          <View style={styles.quickActions}>
+            <Button title={`+ ${t('newArticle')}`} onPress={() => router.push('/newsroom/new')} style={styles.flex} />
+            <Button
+              title={`+ ${t('breakingHeadline')}`}
+              variant="secondary"
+              onPress={() => router.push('/newsroom/breaking')}
+              style={styles.flex}
+            />
+          </View>
+          <View style={styles.body}>{renderBody()}</View>
         </View>
-        <View style={styles.body}>{renderBody()}</View>
+        <SiteFooter />
       </ScrollView>
     </AdminOnly>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flexGrow: 1, paddingBottom: spacing.xxl },
+  screen: { flexGrow: 1, justifyContent: 'space-between' },
+  main: { flexGrow: 1 },
   quickActions: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   flex: { flex: 1 },
   body: { padding: spacing.lg, gap: spacing.xl },

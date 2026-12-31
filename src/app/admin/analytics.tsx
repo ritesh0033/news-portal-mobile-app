@@ -4,6 +4,7 @@ import { apiErrorMessage } from '@/api/errors';
 import { AdminOnly } from '@/components/admin/AdminOnly';
 import { BreakdownBar } from '@/components/dashboard/BreakdownBar';
 import { StatCard } from '@/components/dashboard/StatCard';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { ErrorState, LoadingState } from '@/components/ui/States';
 import type { RoleName } from '@/features/accounts/types';
@@ -119,9 +120,10 @@ export default function AdminAnalyticsScreen() {
 
     return (
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl refreshing={overview.isRefetching} onRefresh={() => void overview.refetch()} />}>
-        <View style={styles.statsRow}>
+        <View style={styles.content}>
+          <View style={styles.statsRow}>
           <StatCard label={t('adImpressions')} value={localDigits(totalImpressions, edition)} accent="neutral" />
           <StatCard label={t('adClicks')} value={localDigits(totalClicks, edition)} accent="neutral" />
           <StatCard label={t('clickThroughRate')} value={`${localDigits(ctr, edition)}%`} accent="brand" fullWidth />
@@ -221,6 +223,8 @@ export default function AdminAnalyticsScreen() {
             );
           })}
         </View>
+        </View>
+        <SiteFooter />
       </ScrollView>
     );
   };
@@ -234,7 +238,8 @@ export default function AdminAnalyticsScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { padding: spacing.lg, gap: spacing.lg },
   statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   panel: {
     borderRadius: radius.lg,

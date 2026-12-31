@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AdminOnly } from '@/components/admin/AdminOnly';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { authorName } from '@/components/news/byline';
 import { COMMENT_STATUS_LABEL } from '@/components/newsroom/labels';
 import { AppText } from '@/components/ui/AppText';
@@ -78,6 +79,7 @@ export default function CommentModerationScreen() {
             <EmptyState icon="chatbubbles-outline" message={t('commentsEmptyAdmin')} />
           )
         }
+        ListFooterComponent={<SiteFooter />}
         onEndReached={() => {
           if (comments.hasNextPage && !comments.isFetchingNextPage) comments.fetchNextPage();
         }}
@@ -87,7 +89,7 @@ export default function CommentModerationScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, paddingBottom: spacing.xxl },
+  list: { flexGrow: 1 },
   comment: { gap: spacing.xs, padding: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth },
   buttons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   flex: { flex: 1 },

@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { EDITION_LABEL, LOCATION_SCOPES, SCOPE_LABEL, SCOPES } from '@/components/newsroom/labels';
 import { NewsroomOnly } from '@/components/newsroom/NewsroomOnly';
 import { WardField } from '@/components/newsroom/WardField';
@@ -70,30 +71,33 @@ export default function BreakingScreen() {
     <NewsroomOnly>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <Stack.Screen options={{ title: t('breakingHeadline') }} />
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <AppText tone="muted">{t('breakingHint')}</AppText>
-          {caps.isSuperadmin ? (
-            <View style={styles.editionWrap}>
-              <AppText variant="label">{t('edition')}</AppText>
-              <Segmented<Edition>
-                value={selectedEdition}
-                onChange={changeEdition}
-                options={EDITION_OPTIONS.map((value) => ({ value, label: t(EDITION_LABEL[value]) }))}
-              />
-            </View>
-          ) : null}
-          <TextField label={t('headline')} value={title} onChangeText={setTitle} maxLength={255} multiline />
-          <SelectSheet label={t('category')} placeholder={t('chooseCategory')} options={options} value={categoryId} onChange={setCategoryId} />
-          <SelectSheet<ScopeLevel>
-            label={t('reach')}
-            placeholder={t('select')}
-            options={SCOPES.map((s) => ({ value: s, label: t(SCOPE_LABEL[s]) }))}
-            value={scope}
-            onChange={setScope}
-          />
-          <WardField wardId={wardId} onChange={setWardId} required={LOCATION_SCOPES.includes(scope)} />
-          {error ? <AppText tone="primary">{error}</AppText> : null}
-          <Button title={t('publishHeadline')} onPress={submit} loading={create.isPending} />
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View style={styles.content}>
+            <AppText tone="muted">{t('breakingHint')}</AppText>
+            {caps.isSuperadmin ? (
+              <View style={styles.editionWrap}>
+                <AppText variant="label">{t('edition')}</AppText>
+                <Segmented<Edition>
+                  value={selectedEdition}
+                  onChange={changeEdition}
+                  options={EDITION_OPTIONS.map((value) => ({ value, label: t(EDITION_LABEL[value]) }))}
+                />
+              </View>
+            ) : null}
+            <TextField label={t('headline')} value={title} onChangeText={setTitle} maxLength={255} multiline />
+            <SelectSheet label={t('category')} placeholder={t('chooseCategory')} options={options} value={categoryId} onChange={setCategoryId} />
+            <SelectSheet<ScopeLevel>
+              label={t('reach')}
+              placeholder={t('select')}
+              options={SCOPES.map((s) => ({ value: s, label: t(SCOPE_LABEL[s]) }))}
+              value={scope}
+              onChange={setScope}
+            />
+            <WardField wardId={wardId} onChange={setWardId} required={LOCATION_SCOPES.includes(scope)} />
+            {error ? <AppText tone="primary">{error}</AppText> : null}
+            <Button title={t('publishHeadline')} onPress={submit} loading={create.isPending} />
+          </View>
+          <SiteFooter />
         </ScrollView>
       </KeyboardAvoidingView>
     </NewsroomOnly>
@@ -102,6 +106,7 @@ export default function BreakingScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  scroll: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { padding: spacing.lg, gap: spacing.md },
   editionWrap: { gap: spacing.xs },
 });

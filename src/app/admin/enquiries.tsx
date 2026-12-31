@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AdminOnly } from '@/components/admin/AdminOnly';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { EDITION_LABEL } from '@/components/newsroom/labels';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -89,6 +90,7 @@ export default function EnquiriesScreen() {
             <EmptyState icon="mail-open-outline" message={t('enquiriesEmpty')} />
           )
         }
+        ListFooterComponent={<SiteFooter />}
         onEndReached={() => {
           if (enquiries.hasNextPage && !enquiries.isFetchingNextPage) enquiries.fetchNextPage();
         }}
@@ -98,7 +100,7 @@ export default function EnquiriesScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, paddingBottom: spacing.xxl },
+  list: { flexGrow: 1 },
   item: { gap: spacing.xs, padding: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth },
   buttons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   flex: { flex: 1 },

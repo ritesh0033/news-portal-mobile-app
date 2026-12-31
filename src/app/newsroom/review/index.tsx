@@ -2,6 +2,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleRow } from '@/components/newsroom/ArticleRow';
 import { NewsroomOnly } from '@/components/newsroom/NewsroomOnly';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
@@ -10,7 +11,6 @@ import type { NewsListItem } from '@/features/news/types';
 import { useReviewQueue } from '@/features/newsroom/hooks';
 import { useT } from '@/i18n';
 import { useEdition } from '@/stores/preferences.store';
-import { spacing } from '@/theme';
 
 /** District/national reporters see their area's submissions; the superadmin sees everything. */
 export default function ReviewQueueScreen() {
@@ -44,6 +44,7 @@ export default function ReviewQueueScreen() {
             <EmptyState icon="checkmark-done-outline" message={t('reviewQueueEmpty')} />
           )
         }
+        ListFooterComponent={<SiteFooter />}
         onEndReached={() => {
           if (queue.hasNextPage && !queue.isFetchingNextPage) queue.fetchNextPage();
         }}
@@ -53,5 +54,5 @@ export default function ReviewQueueScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, paddingBottom: spacing.xxl },
+  list: { flexGrow: 1 },
 });

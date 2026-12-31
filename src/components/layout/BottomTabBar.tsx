@@ -3,6 +3,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { type Tabs, useRouter } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { useT } from '@/i18n';
 import { pick } from '@/lib/format';
@@ -412,6 +413,51 @@ export function BottomTabBar({ state, descriptors, emitter, navigateToTab, inset
           type: 'tabLongPress',
           target: entry.route.key,
         });
+      }}
+    />
+  );
+}
+
+/**
+ * Pinned six-slot bottom navigation bar (News, Radio, Home, Podcast, Calendar, More)
+ * for stack routes outside `(tabs)` such as the admin and newsroom dashboards.
+ */
+export function DashboardBottomBar() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const radioStatus = usePlayerStore((s) => s.status);
+  const setActiveSubTab = useNewsTabStore((s) => s.setActiveSubTab);
+
+  return (
+    <FooterTabBar
+      activeTab={null}
+      bottomInset={insets.bottom}
+      onPressTab={(name) => {
+        if (name === 'index') {
+          router.replace('/(tabs)');
+          return;
+        }
+        if (name === 'categories') {
+          setActiveSubTab('all');
+          router.push('/(tabs)/categories');
+          return;
+        }
+        if (name === 'radio') {
+          router.push('/(tabs)/radio');
+          if (radioStatus === 'idle') void playRadio(CHANDRASURYA_RADIO);
+          return;
+        }
+        if (name === 'podcast') {
+          router.push('/media');
+          return;
+        }
+        if (name === 'calendar') {
+          router.push('/(tabs)/calendar');
+          return;
+        }
+        if (name === 'more') {
+          router.push('/(tabs)/more');
+        }
       }}
     />
   );
