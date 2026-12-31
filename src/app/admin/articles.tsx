@@ -1,10 +1,11 @@
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { apiErrorMessage } from '@/api/errors';
 import { AdminOnly } from '@/components/admin/AdminOnly';
 import { ArticleRow } from '@/components/newsroom/ArticleRow';
 import { STATUS_LABEL } from '@/components/newsroom/labels';
+import { Button } from '@/components/ui/Button';
 import { Chips } from '@/components/ui/Chips';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { useAllArticles } from '@/features/admin/hooks';
@@ -37,11 +38,22 @@ export default function AllArticlesScreen() {
         data={items}
         keyExtractor={(a) => `${a.edition}-${a.id}`}
         ListHeaderComponent={
-          <Chips
-            options={FILTERS.map((f) => ({ value: f, label: f === 'all' ? t('statusAll') : t(STATUS_LABEL[f]) }))}
-            value={filter}
-            onChange={setFilter}
-          />
+          <View style={styles.header}>
+            <View style={styles.actions}>
+              <Button title={`+ ${t('newArticle')}`} onPress={() => router.push('/newsroom/new')} style={styles.flex} />
+              <Button
+                title={`+ ${t('breakingHeadline')}`}
+                variant="secondary"
+                onPress={() => router.push('/newsroom/breaking')}
+                style={styles.flex}
+              />
+            </View>
+            <Chips
+              options={FILTERS.map((f) => ({ value: f, label: f === 'all' ? t('statusAll') : t(STATUS_LABEL[f]) }))}
+              value={filter}
+              onChange={setFilter}
+            />
+          </View>
         }
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={articles.isRefetching} onRefresh={() => void articles.refetch()} />}
@@ -65,4 +77,7 @@ export default function AllArticlesScreen() {
 
 const styles = StyleSheet.create({
   list: { flexGrow: 1, paddingBottom: spacing.xxl },
+  header: { gap: spacing.sm },
+  actions: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  flex: { flex: 1 },
 });
