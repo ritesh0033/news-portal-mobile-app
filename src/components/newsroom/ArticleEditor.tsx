@@ -53,18 +53,27 @@ interface Props {
   submitting: boolean;
   /** Server error or success line. */
   notice: string | null;
+  /** Optional controls rendered above the headline (e.g. superadmin edition picker). */
+  topSlot?: React.ReactNode;
   /** Extra actions under the form (archive, delete). */
   footer?: React.ReactNode;
 }
 
-export function ArticleEditor({ article, articleEdition, onSubmit, submitting, notice, footer }: Props) {
+export function ArticleEditor({ article, articleEdition, onSubmit, submitting, notice, topSlot, footer }: Props) {
   const t = useT();
   const { colors } = useTheme();
   const caps = useCapabilities();
   const categories = useCategories(articleEdition);
   const [draft, setDraft] = useState<ArticleDraft>(() => draftFrom(article));
+  const [prevEdition, setPrevEdition] = useState<Edition>(articleEdition);
   const [missing, setMissing] = useState<string[]>([]);
   const update = (patch: Partial<ArticleDraft>) => setDraft((d) => ({ ...d, ...patch }));
+
+  // Categories are edition-scoped; clear the selection if a superadmin switches editions on create.
+  if (!article && prevEdition !== articleEdition) {
+    setPrevEdition(articleEdition);
+    if (draft.categoryId !== null) setDraft((d) => ({ ...d, categoryId: null }));
+  }
 
   // A live breaking headline: its new text goes to review as "details" (reporters), or
   // replaces the body and leaves the bar (superadmin). Never touch its status.
@@ -107,6 +116,7 @@ export function ArticleEditor({ article, articleEdition, onSubmit, submitting, n
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {topSlot}
         {article?.review_note && (article.status === 'rejected' || article.details_status === 'rejected') ? (
           <View style={[styles.note, { borderColor: colors.primary }]}>
             <AppText variant="label" tone="primary">

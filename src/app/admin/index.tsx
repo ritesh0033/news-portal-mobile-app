@@ -8,6 +8,7 @@ import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { LevelBadge } from '@/components/dashboard/LevelBadge';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { useMe } from '@/features/accounts/hooks';
 import { useAdminOverview } from '@/features/admin/hooks';
@@ -25,6 +26,7 @@ interface ManageSection {
 
 const MANAGE_SECTIONS: ManageSection[] = [
   { href: '/admin/articles', titleKey: 'allArticles', descKey: 'allArticlesDesc', icon: 'newspaper-outline' },
+  { href: '/newsroom', titleKey: 'myArticles', descKey: 'myArticlesDesc', icon: 'create-outline' },
   { href: '/newsroom/review', titleKey: 'reviewQueue', descKey: 'reviewQueueDesc', icon: 'checkmark-done-outline' },
   { href: '/admin/comments', titleKey: 'commentModeration', descKey: 'commentsDesc', icon: 'chatbubbles-outline' },
   { href: '/admin/users', titleKey: 'users', descKey: 'usersDesc', icon: 'people-outline' },
@@ -250,6 +252,15 @@ export default function AdminScreen() {
           name={adminName}
           photo={adminPhoto}
         />
+        <View style={styles.quickActions}>
+          <Button title={`+ ${t('newArticle')}`} onPress={() => router.push('/newsroom/new')} style={styles.flex} />
+          <Button
+            title={`+ ${t('breakingHeadline')}`}
+            variant="secondary"
+            onPress={() => router.push('/newsroom/breaking')}
+            style={styles.flex}
+          />
+        </View>
         <View style={styles.body}>{renderBody()}</View>
       </ScrollView>
     </AdminOnly>
@@ -258,6 +269,8 @@ export default function AdminScreen() {
 
 const styles = StyleSheet.create({
   screen: { flexGrow: 1, paddingBottom: spacing.xxl },
+  quickActions: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+  flex: { flex: 1 },
   body: { padding: spacing.lg, gap: spacing.xl },
   section: { gap: spacing.sm },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
