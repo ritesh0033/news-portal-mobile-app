@@ -1,4 +1,4 @@
-// Mirrors backend/calendar_app/serializers.py — CalendarDaySerializer & RashifalSerializer.
+// Mirrors backend/calendar_app/serializers.py — CalendarDaySerializer, RashifalSerializer & UKCalendarEventSerializer.
 
 export interface CalendarDay {
   id: number;
@@ -8,6 +8,41 @@ export interface CalendarDay {
   event: string;
   is_holiday: boolean;
 }
+
+export type UKRegion = 'uk-wide' | 'england' | 'scotland' | 'wales' | 'northern-ireland';
+export type UKRegionFilter = 'all' | 'england' | 'scotland' | 'wales' | 'northern-ireland';
+export type UKEventCategory = 'bank_holiday' | 'observance' | 'civic' | 'school_holiday';
+export type UKCalendarSource = 'gov_uk' | 'nager_date' | 'computed' | 'housemait' | 'manual';
+
+export interface UKCalendarEvent {
+  id: number;
+  date: string; // Gregorian ISO start date (YYYY-MM-DD)
+  end_date: string | null; // Optional inclusive end date for multi-day events
+  title: string;
+  category: UKEventCategory;
+  regions: UKRegion[];
+  notes: string;
+  is_day_off: boolean;
+  color: string;
+  source: UKCalendarSource;
+}
+
+export const UK_REGION_FILTERS: UKRegionFilter[] = [
+  'all',
+  'england',
+  'scotland',
+  'wales',
+  'northern-ireland',
+];
+
+export const UK_CATEGORY_COLORS: Record<UKEventCategory, string> = {
+  bank_holiday: '#D32F2F',
+  observance: '#388E3C',
+  civic: '#F57C00',
+  school_holiday: '#1976D2',
+};
+
+export type CalendarScope = 'nepal' | 'uk' | 'both';
 
 export type RashifalSign =
   | 'mesh'

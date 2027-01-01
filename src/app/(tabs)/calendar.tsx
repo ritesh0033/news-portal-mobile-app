@@ -2,12 +2,20 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import NepaliDate from 'nepali-datetime';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  CalendarScopeToggle,
+  UKCalendarEventRow,
+  UKCategoryLegend,
+  UKRegionFilterBar,
+} from '@/components/calendar/UKCalendarControls';
 import { weatherIcon } from '@/components/locations/weather-icon';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { useCalendarDay, useCalendarDays } from '@/features/calendar/hooks';
+import { useCalendarDay, useCalendarDays, useUKCalendarEvents } from '@/features/calendar/hooks';
+import type { CalendarScope, UKRegionFilter } from '@/features/calendar/types';
+import { expandUKEventDates, getUKDayDots, isUKDayOff } from '@/features/calendar/uk-utils';
 import { useReaderPlace } from '@/features/locations/hooks';
 import { useLiveClock } from '@/hooks/useLiveClock';
 import { useT } from '@/i18n';
@@ -57,6 +65,11 @@ function toIsoDate(year: number, monthIndex: number, day: number): string {
   return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+function bsToAdIso(bsYear: number, bsMonthIndex: number, bsDay: number): string {
+  const d = new NepaliDate(bsYear, bsMonthIndex, bsDay).getDateObject();
+  return toIsoDate(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
 export default function CalendarTabScreen() {
   const t = useT();
   const router = useRouter();
@@ -67,6 +80,15 @@ export default function CalendarTabScreen() {
   const { place, permission, requestPreciseLocation, refreshReaderLocation } = useReaderPlace();
   const utcOffsetSeconds = place?.utcOffsetSeconds ?? null;
   const now = useLiveClock();
+
+  const [manualScope, setManualScope] = useState<CalendarScope | null>(null);
+  const [ukRegion, setUkRegion] = useState<UKRegionFilter>('all');
+  const scope: CalendarScope = manualScope ?? (place?.countryCode === 'gb' ? 'uk' : 'nepal');
+
+  const showNepal = scope === 'nepal' || scope === 'both';
+  const showUk = scope === 'uk' || scope === 'both';
+  // Pure UK mode always renders a Gregorian (AD) grid regardless of edition.
+  const useBsGrid = isNepali && scope !== 'uk';
 
   const todayAd = adPartsAtOffset(now, utcOffsetSeconds);
   const todayAdIso = todayAd.iso;
@@ -95,10 +117,10 @@ export default function CalendarTabScreen() {
     );
   }, [todayBsYear, todayBsMonth, todayAd.year, todayAd.month]);
 
-  const activeCursor = isNepali ? bsCursor : adCursor;
+  const activeCursor = useBsGrid ? bsCursor : adCursor;
 
   const monthInfo = useMemo(() => {
-    if (isNepali) {
+    if (useBsGrid) {
       const first = new NepaliDate(bsCursor.year, bsCursor.month, 1);
       const totalDays = NepaliDate.getDaysOfMonth(bsCursor.year, bsCursor.month);
       const last = new NepaliDate(bsCursor.year, bsCursor.month, totalDays);
@@ -121,24 +143,40 @@ export default function CalendarTabScreen() {
       fromIso: toIsoDate(adCursor.year, adCursor.month, 1),
       toIso: toIsoDate(adCursor.year, adCursor.month, totalDays),
     };
-  }, [isNepali, bsCursor, adCursor]);
+  }, [useBsGrid, bsCursor, adCursor]);
 
   const todayBsKey = bsDateKey(todayBs);
-  const todayKey = isNepali ? todayBsKey : todayAd.iso;
+  const todayKey = useBsGrid ? todayBsKey : todayAd.iso;
   const todayInfo = useCalendarDay(todayBsKey);
-  const rangeInfo = useCalendarDays(monthInfo.fromIso, monthInfo.toIso);
-  const byDate = useMemo(() => {
+  const rangeInfo = useCalendarDays(monthInfo.fromIso, monthInfo.toIso, showNepal);
+  const ukInfo = useUKCalendarEvents({
+    fromAdIso: monthInfo.fromIso,
+    toAdIso: monthInfo.toIso,
+    region: ukRegion,
+    enabled: showUk,
+  });
+
+  const nepalByDate = useMemo(() => {
     const map = new Map<string, { event: string; tithi: string; is_holiday: boolean }>();
     for (const row of rangeInfo.data ?? []) {
-      map.set(isNepali ? row.bs_date : row.ad_date, row);
+      map.set(useBsGrid ? row.bs_date : row.ad_date, row);
     }
     return map;
-  }, [rangeInfo.data, isNepali]);
+  }, [rangeInfo.data, useBsGrid]);
+
+  const ukByAdDate = useMemo(
+    () => expandUKEventDates(ukInfo.data ?? [], monthInfo.fromIso, monthInfo.toIso),
+    [ukInfo.data, monthInfo.fromIso, monthInfo.toIso],
+  );
 
   const stepMonth = (delta: number) => {
     manualMonthRef.current = true;
-    if (isNepali) setBsCursor((prev) => shiftMonth(prev, delta));
+    if (useBsGrid) setBsCursor((prev) => shiftMonth(prev, delta));
     else setAdCursor((prev) => shiftMonth(prev, delta));
+  };
+
+  const onScopeChange = (next: CalendarScope) => {
+    setManualScope(next);
   };
 
   const cells: (number | null)[] = [
@@ -147,9 +185,13 @@ export default function CalendarTabScreen() {
   ];
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const monthEvents = Array.from(byDate.entries()).filter(([, v]) => Boolean(v.event));
-  const weekdays = isNepali ? WEEKDAYS_NP : WEEKDAYS_EN;
-  const todayHeading = isNepali
+  const nepalMonthEvents = showNepal
+    ? Array.from(nepalByDate.entries()).filter(([, v]) => Boolean(v.event))
+    : [];
+  const ukMonthEvents = showUk ? (ukInfo.data ?? []) : [];
+
+  const weekdays = useBsGrid ? WEEKDAYS_NP : WEEKDAYS_EN;
+  const todayHeading = isNepali && scope !== 'uk'
     ? `${formatBsDate(todayBs, 'ne')} · ${nepaliWeekday(todayBs.getDay())}`
     : `${formatAdDateAtOffset(now, utcOffsetSeconds)} · ${englishWeekday(todayAd.weekday)}`;
   const clock = formatClockAtOffset(now, edition, utcOffsetSeconds);
@@ -176,6 +218,12 @@ export default function CalendarTabScreen() {
   return (
     <ScrollView contentContainerStyle={[styles.scroll, { backgroundColor: colors.background }]}>
       <View style={styles.inner}>
+      {/* Calendar scope toggle (Nepal | UK | Both) */}
+      <CalendarScopeToggle value={scope} onChange={onScopeChange} />
+
+      {/* One-tap UK region filter pills */}
+      {showUk ? <UKRegionFilterBar value={ukRegion} onChange={setUkRegion} /> : null}
+
       {/* Today summary card */}
       <View style={[styles.todayCard, { borderColor: colors.brandBorder, backgroundColor: colors.brandSoft }]}>
         <View style={styles.todayTopRow}>
@@ -195,7 +243,9 @@ export default function CalendarTabScreen() {
         </View>
         <AppText variant="heading">{todayHeading}</AppText>
         <AppText variant="caption" tone="muted">
-          {isNepali ? formatAdDateAtOffset(now, utcOffsetSeconds) : formatBsDate(todayBs, 'en')}
+          {isNepali && scope !== 'uk'
+            ? formatAdDateAtOffset(now, utcOffsetSeconds)
+            : formatBsDate(todayBs, isNepali ? 'ne' : 'en')}
         </AppText>
         {placeName || weather ? (
           <View style={[styles.weatherBox, { borderTopColor: colors.brandBorder }]}>
@@ -224,12 +274,12 @@ export default function CalendarTabScreen() {
             ) : null}
           </View>
         ) : null}
-        {todayInfo.data?.tithi ? (
+        {showNepal && todayInfo.data?.tithi ? (
           <AppText variant="label" tone="muted">
             {todayInfo.data.tithi}
           </AppText>
         ) : null}
-        {todayInfo.data?.event ? (
+        {showNepal && todayInfo.data?.event ? (
           <AppText variant="body" style={{ color: colors.brand }}>
             {todayInfo.data.event}
           </AppText>
@@ -260,17 +310,30 @@ export default function CalendarTabScreen() {
         </Pressable>
       </View>
 
+      {showUk ? <UKCategoryLegend /> : null}
+
       {/* Weekday headers */}
       <View style={styles.gridRow}>
-        {weekdays.map((day, idx) => (
-          <View key={day} style={styles.cell}>
-            <AppText
-              variant="caption"
-              style={[styles.weekdayText, idx === 6 ? { color: colors.brand } : { color: colors.textMuted }]}>
-              {day}
-            </AppText>
-          </View>
-        ))}
+        {weekdays.map((day, idx) => {
+          const isNepalSatHeader = showNepal && idx === 6;
+          const isUkWeekendHeader = scope === 'uk' && (idx === 0 || idx === 6);
+          return (
+            <View key={day} style={styles.cell}>
+              <AppText
+                variant="caption"
+                style={[
+                  styles.weekdayText,
+                  isNepalSatHeader
+                    ? { color: colors.brand }
+                    : isUkWeekendHeader
+                      ? { color: colors.textMuted, opacity: 0.75 }
+                      : { color: colors.textMuted },
+                ]}>
+                {day}
+              </AppText>
+            </View>
+          );
+        })}
       </View>
 
       {/* Month grid */}
@@ -278,10 +341,25 @@ export default function CalendarTabScreen() {
         {cells.map((day, idx) => {
           if (day === null) return <View key={`empty-${idx}`} style={styles.cell} />;
           const key = toIsoDate(activeCursor.year, activeCursor.month, day);
-          const row = byDate.get(key);
+          const adKey = useBsGrid ? bsToAdIso(activeCursor.year, activeCursor.month, day) : key;
+          const nepalRow = showNepal ? nepalByDate.get(key) : undefined;
+          const ukDayEvents = showUk ? ukByAdDate.get(adKey) : undefined;
           const isToday = key === todayKey;
-          const isSaturday = idx % 7 === 6;
-          const holiday = row?.is_holiday || isSaturday;
+          const dow = idx % 7;
+          const isSaturday = dow === 6;
+          const isUkWeekend = scope === 'uk' && (dow === 0 || dow === 6);
+          const holiday =
+            (showNepal && (nepalRow?.is_holiday || (scope === 'nepal' && isSaturday) || (scope === 'both' && isSaturday))) ||
+            (showUk && isUKDayOff(ukDayEvents));
+
+          const dotColors: string[] = [];
+          if (showNepal && nepalRow?.event) dotColors.push(colors.brand);
+          if (showUk) {
+            for (const c of getUKDayDots(ukDayEvents, 3 - dotColors.length)) {
+              if (!dotColors.includes(c)) dotColors.push(c);
+            }
+          }
+
           return (
             <View
               key={key}
@@ -297,37 +375,91 @@ export default function CalendarTabScreen() {
                     ? { color: '#FFFFFF', fontWeight: '800' }
                     : holiday
                       ? { color: colors.brand, fontWeight: '700' }
-                      : { color: colors.text },
+                      : isUkWeekend
+                        ? { color: colors.textMuted, fontWeight: '600' }
+                        : { color: colors.text },
                 ]}>
-                {isNepali ? toDevanagariDigits(day) : String(day)}
+                {useBsGrid ? toDevanagariDigits(day) : String(day)}
               </AppText>
-              {row?.event ? (
-                <View style={[styles.eventDot, { backgroundColor: isToday ? '#FFFFFF' : colors.brand }]} />
+              {dotColors.length > 0 ? (
+                <View style={styles.dotsRow}>
+                  {dotColors.map((dotColor, dotIdx) => (
+                    <View
+                      key={`${key}-dot-${dotIdx}`}
+                      style={[
+                        styles.eventDot,
+                        { backgroundColor: isToday ? '#FFFFFF' : dotColor },
+                      ]}
+                    />
+                  ))}
+                </View>
               ) : null}
             </View>
           );
         })}
       </View>
 
-      {/* Events in month */}
-      <View style={styles.eventsWrap}>
-        {monthEvents.length === 0 ? (
-          <AppText variant="caption" tone="muted">
-            {t('noEventsToday')}
-          </AppText>
-        ) : (
-          monthEvents.map(([dateKey, row]) => (
-            <View key={dateKey} style={[styles.eventRow, { borderColor: colors.border }]}>
-              <AppText variant="label" style={row.is_holiday ? { color: colors.brand } : undefined}>
-                {isNepali ? toDevanagariDigits(dateKey) : formatAdIsoDate(dateKey)}
-              </AppText>
-              <AppText variant="body" tone="muted" style={styles.eventText}>
-                {row.event}
+      {/* UK Events section */}
+      {showUk ? (
+        <View style={styles.eventsWrap}>
+          {scope === 'both' ? (
+            <AppText variant="label" tone="muted" style={styles.sectionHeading}>
+              {t('ukEventsHeading')}
+            </AppText>
+          ) : null}
+          {ukInfo.isLoading ? (
+            <View style={styles.stateRow}>
+              <ActivityIndicator size="small" color={colors.brand} />
+              <AppText variant="caption" tone="muted">
+                {t('loading')}
               </AppText>
             </View>
-          ))
-        )}
-      </View>
+          ) : ukInfo.isError ? (
+            <View style={styles.errorBox}>
+              <AppText variant="caption" style={{ color: colors.brand }}>
+                {t('ukLoadError')}
+              </AppText>
+              <Button title={t('retry')} variant="secondary" onPress={() => void ukInfo.refetch()} />
+            </View>
+          ) : ukMonthEvents.length === 0 ? (
+            <AppText variant="caption" tone="muted">
+              {t('ukNoEvents')}
+            </AppText>
+          ) : (
+            ukMonthEvents.map((ev) => <UKCalendarEventRow key={ev.id} event={ev} />)
+          )}
+          <AppText variant="caption" tone="muted" style={styles.attribution}>
+            {t('ukCalendarAttribution')}
+          </AppText>
+        </View>
+      ) : null}
+
+      {/* Nepal Events section */}
+      {showNepal ? (
+        <View style={styles.eventsWrap}>
+          {scope === 'both' ? (
+            <AppText variant="label" tone="muted" style={styles.sectionHeading}>
+              {t('nepalEventsHeading')}
+            </AppText>
+          ) : null}
+          {nepalMonthEvents.length === 0 ? (
+            <AppText variant="caption" tone="muted">
+              {t('noEventsToday')}
+            </AppText>
+          ) : (
+            nepalMonthEvents.map(([dateKey, row]) => (
+              <View key={dateKey} style={[styles.eventRow, { borderColor: colors.border }]}>
+                <AppText variant="label" style={row.is_holiday ? { color: colors.brand } : undefined}>
+                  {useBsGrid ? toDevanagariDigits(dateKey) : formatAdIsoDate(dateKey)}
+                </AppText>
+                <AppText variant="body" tone="muted" style={styles.eventText}>
+                  {row.event}
+                </AppText>
+              </View>
+            ))
+          )}
+        </View>
+      ) : null}
       </View>
       <SiteFooter />
     </ScrollView>
@@ -362,8 +494,13 @@ const styles = StyleSheet.create({
   dayCell: { minHeight: 42 },
   weekdayText: { fontWeight: '700' },
   dayNum: { fontSize: 15, fontWeight: '600' },
-  eventDot: { width: 5, height: 5, borderRadius: 3, marginTop: 2 },
-  eventsWrap: { gap: spacing.sm, marginTop: spacing.sm },
+  dotsRow: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 2 },
+  eventDot: { width: 5, height: 5, borderRadius: 3 },
+  eventsWrap: { gap: spacing.sm, marginTop: spacing.xs },
+  sectionHeading: { textTransform: 'uppercase', letterSpacing: 0.6 },
+  stateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
+  errorBox: { gap: spacing.sm, paddingVertical: spacing.xs },
+  attribution: { marginTop: spacing.xs, fontSize: 11.5, lineHeight: 16 },
   eventRow: { paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, gap: 2 },
   eventText: { fontSize: 14 },
 });
