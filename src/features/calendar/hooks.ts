@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { nepalTodayIso } from '@/lib/format';
 import * as api from './api';
-import type { RashifalPeriod } from './types';
+import type { RashifalPeriod, UKRegionFilter } from './types';
 
 export function useCalendarDay(bsDate: string) {
   return useQuery({
@@ -12,12 +12,27 @@ export function useCalendarDay(bsDate: string) {
   });
 }
 
-export function useCalendarDays(fromAdIso: string, toAdIso: string) {
+export function useCalendarDays(fromAdIso: string, toAdIso: string, enabled = true) {
   return useQuery({
     queryKey: ['calendar', 'range', fromAdIso, toAdIso],
     queryFn: ({ signal }) => api.getCalendarDays(fromAdIso, toAdIso, signal),
     staleTime: 60 * 60_000,
-    enabled: Boolean(fromAdIso && toAdIso),
+    enabled: enabled && Boolean(fromAdIso && toAdIso),
+  });
+}
+
+export function useUKCalendarEvents(params: {
+  fromAdIso: string;
+  toAdIso: string;
+  region: UKRegionFilter;
+  enabled?: boolean;
+}) {
+  const { fromAdIso, toAdIso, region, enabled = true } = params;
+  return useQuery({
+    queryKey: ['calendar', 'uk', fromAdIso, toAdIso, region],
+    queryFn: ({ signal }) => api.getUKCalendarEvents({ from: fromAdIso, to: toAdIso, region, signal }),
+    staleTime: 60 * 60_000,
+    enabled: enabled && Boolean(fromAdIso && toAdIso),
   });
 }
 
